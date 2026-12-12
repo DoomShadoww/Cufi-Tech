@@ -1,1 +1,2767 @@
+<!DOCTYPE html>
+<html lang="es-MX" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CuFi-Tech | Productos Textiles, Promocionales y Catálogo en Aguascalientes</title>
+  <meta name="description" content="CuFi-Tech: Productos textiles y promocionales personalizados con alta calidad e innovación. Bordados, DTF UV 40cm, termos, gorras, uniformes, sellos y papelería en Aguascalientes." />
 
+  <!-- Google Fonts: Plus Jakarta Sans & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Font Awesome 6 -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Plus Jakarta Sans', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            cufi: {
+              green: '#4E8D29',
+              dark: '#3B6E1D',
+              lime: '#78BE20',
+              navy: '#1A3668',
+              red: '#E1251B',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    :root {
+      --cufi-green: #4E8D29;
+      --cufi-green-hover: #3B6E1D;
+      --cufi-lime: #78BE20;
+      --cufi-navy: #1A3668;
+      --cufi-red: #E1251B;
+      --wa-canvas: #efeae2;
+      --wa-bubble: #d9fdd3;
+      --wa-text: #111b21;
+      --map-filter: none;
+      --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    html.dark {
+      --wa-canvas: #0b141a;
+      --wa-bubble: #005c4b;
+      --wa-text: #e9edef;
+      --map-filter: invert(90%) hue-rotate(180deg) contrast(95%);
+    }
+
+    html, body {
+      width: 100%;
+      max-width: 100%;
+      overflow-x: hidden;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+
+    /* ======================================================================
+       1. BARRA DE PROGRESO DE LECTURA SUPERIOR
+       ====================================================================== */
+    #scroll-progress-bar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 3.5px;
+      width: 0%;
+      z-index: 70;
+      background: linear-gradient(90deg, #4E8D29 0%, #78BE20 60%, #a3e635 100%);
+      box-shadow: 0 0 12px rgba(120, 190, 32, 0.65);
+      transition: width 0.08s linear;
+      pointer-events: none;
+    }
+
+    /* ======================================================================
+       2. BOTONES Y MICRO-INTERACCIONES TÁCTILES (60FPS)
+       ====================================================================== */
+    .btn-cufi {
+      background-color: var(--cufi-green);
+      color: #ffffff;
+      box-shadow: 0 10px 24px -6px rgba(78, 141, 41, 0.42);
+      transition: transform 0.32s var(--ease-smooth), background-color 0.25s ease, box-shadow 0.32s var(--ease-smooth);
+    }
+    .btn-cufi:hover {
+      background-color: var(--cufi-green-hover);
+      transform: translateY(-2px);
+      box-shadow: 0 14px 28px -6px rgba(78, 141, 41, 0.55);
+    }
+    .btn-cufi:active {
+      transform: translateY(0) scale(0.98);
+    }
+
+    /* Tarjetas interactivas con elevación suave y brillo verde sutil */
+    .cufi-card-interactive {
+      transition: transform 0.4s var(--ease-smooth), box-shadow 0.4s var(--ease-smooth), border-color 0.3s ease, background-color 0.3s ease;
+    }
+    .cufi-card-interactive:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 20px 38px -12px rgba(78, 141, 41, 0.18), 0 8px 16px -6px rgba(15, 23, 42, 0.08);
+    }
+
+    /* ======================================================================
+       3. ANIMACIÓN SCROLL-REVEAL ESCALONADA (STAGGERED CASCADE)
+       ====================================================================== */
+    .reveal-up {
+      opacity: 0;
+      transform: translateY(14px) scale(0.975);
+      transition: opacity 0.68s var(--ease-smooth), transform 0.68s var(--ease-smooth);
+      transition-delay: var(--stagger-delay, 0ms);
+      will-change: opacity, transform;
+    }
+    .reveal-up.is-visible {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    /* ======================================================================
+       4. TRANSICIONES FLUIDAS DE VISTA SPA (INICIO <-> CATÁLOGO)
+       ====================================================================== */
+    .spa-view {
+      transition: opacity 0.38s var(--ease-smooth), transform 0.38s var(--ease-smooth);
+      will-change: opacity, transform;
+    }
+    .spa-view.view-hidden {
+      display: none;
+    }
+    .spa-view.view-entering {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+    .spa-view.view-active {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ======================================================================
+       5. MENÚ MÓVIL CON ANIMACIÓN SUAVE Y ENTRADA ESCALONADA DE ENLACES
+       ====================================================================== */
+    #mobile-menu-overlay {
+      opacity: 0;
+      visibility: hidden;
+      transform: translateX(100%);
+      transition: opacity 0.38s var(--ease-smooth), transform 0.42s var(--ease-smooth), visibility 0.42s;
+    }
+    #mobile-menu-overlay.is-open {
+      opacity: 1;
+      visibility: visible;
+      transform: translateX(0);
+    }
+    #mobile-menu-overlay .js-drawer-item {
+      opacity: 0;
+      transform: translateX(18px);
+      transition: opacity 0.4s var(--ease-smooth), transform 0.4s var(--ease-smooth), background-color 0.25s ease, color 0.25s ease;
+    }
+    #mobile-menu-overlay.is-open .js-drawer-item {
+      opacity: 1;
+      transform: translateX(0);
+    }
+    #mobile-menu-overlay.is-open .js-drawer-item:nth-child(1) { transition-delay: 80ms; }
+    #mobile-menu-overlay.is-open .js-drawer-item:nth-child(2) { transition-delay: 140ms; }
+    #mobile-menu-overlay.is-open .js-drawer-item:nth-child(3) { transition-delay: 200ms; }
+    #mobile-menu-overlay.is-open .js-drawer-item:nth-child(4) { transition-delay: 260ms; }
+
+    /* ======================================================================
+       6. MODALES Y CAJÓN DESLIZABLE LATERAL (QUICK-QUOTE DRAWER)
+       ====================================================================== */
+    .cufi-modal-backdrop {
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.32s var(--ease-smooth), visibility 0.32s;
+    }
+    .cufi-modal-backdrop.is-open {
+      opacity: 1;
+      visibility: visible;
+    }
+    .cufi-modal-panel {
+      opacity: 0;
+      transform: scale(0.95) translateY(10px);
+      transition: opacity 0.35s var(--ease-smooth), transform 0.35s var(--ease-smooth);
+    }
+    .cufi-modal-backdrop.is-open .cufi-modal-panel {
+      opacity: 1;
+      transform: scale(1) translateY(0);
+    }
+
+    /* Cajón lateral derecho de cotización rápida */
+    #quick-quote-drawer {
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.32s var(--ease-smooth), visibility 0.32s;
+    }
+    #quick-quote-drawer.is-open {
+      opacity: 1;
+      visibility: visible;
+    }
+    #quick-quote-drawer-panel {
+      transform: translateX(100%);
+      transition: transform 0.4s var(--ease-smooth);
+    }
+    #quick-quote-drawer.is-open #quick-quote-drawer-panel {
+      transform: translateX(0);
+    }
+
+    /* Tarjetas de categoría con zoom fluido */
+    .category-card-img {
+      transition: transform 0.65s var(--ease-smooth);
+    }
+    .category-card:hover .category-card-img {
+      transform: scale(1.06);
+    }
+
+    /* Simulación de vista previa WhatsApp */
+    .wa-preview-canvas {
+      background-color: var(--wa-canvas);
+      transition: background-color 0.3s ease;
+    }
+    .wa-preview-bubble {
+      background-color: var(--wa-bubble);
+      color: var(--wa-text);
+      transition: background-color 0.3s ease, color 0.3s ease;
+    }
+
+    .adaptive-map {
+      filter: var(--map-filter);
+      transition: filter 0.3s ease;
+    }
+
+    /* Pulso del botón flotante de WhatsApp */
+    @keyframes wa-pulse-ring {
+      0% { transform: scale(0.95); opacity: 0.75; }
+      70% { transform: scale(1.45); opacity: 0; }
+      100% { transform: scale(1.45); opacity: 0; }
+    }
+    .wa-ring-1 { animation: wa-pulse-ring 2.2s infinite cubic-bezier(0.24, 0, 0.38, 1); }
+    .wa-ring-2 { animation: wa-pulse-ring 2.2s infinite 0.75s cubic-bezier(0.24, 0, 0.38, 1); }
+
+    .wa-auto-bubble {
+      opacity: 0;
+      transform: translateX(12px) scale(0.94);
+      pointer-events: none;
+      transition: opacity 0.35s var(--ease-smooth), transform 0.35s var(--ease-smooth);
+    }
+    .wa-auto-bubble.is-visible,
+    .wa-floating-wrapper:hover .wa-auto-bubble:not(.force-hidden) {
+      opacity: 1;
+      transform: translateX(0) scale(1);
+      pointer-events: auto;
+    }
+  </style>
+</head>
+
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 transition-colors duration-300 antialiased selection:bg-[#4E8D29] selection:text-white">
+
+  <!-- Barra de progreso de lectura superior -->
+  <div id="scroll-progress-bar" aria-hidden="true"></div>
+
+  <!-- ========================================================================
+       HEADER STICKY VERDE INSTITUCIONAL (#4E8D29) CON LOGO EN PÍLDORA BLANCA
+       ======================================================================== -->
+  <header class="sticky top-0 z-40 bg-[#4E8D29] text-white shadow-lg border-b border-[#3B6E1D]">
+    <div class="max-w-7xl mx-auto px-3.5 sm:px-6 h-16 sm:h-20 flex items-center justify-between gap-3">
+      
+      <!-- Logo CuFi-Tech en píldora blanca -->
+      <button type="button" data-route="home" data-section="inicio"
+              class="js-nav-action inline-flex items-center bg-white px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-xl shadow-md hover:scale-[1.02] active:scale-[0.99] transition-transform shrink-0"
+              aria-label="CuFi-Tech Inicio">
+        <svg class="h-7 sm:h-8 w-auto" viewBox="0 0 215 56" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="CuFi-Tech Logo">
+          <g transform="translate(6, 4)">
+            <rect x="14" y="18" width="22" height="22" rx="4" transform="rotate(45 25 29)" fill="#78BE20"/>
+            <rect x="14" y="11" width="22" height="22" rx="4" transform="rotate(45 25 22)" fill="#E1251B"/>
+            <rect x="14" y="4" width="22" height="22" rx="4" transform="rotate(45 25 15)" fill="#1A3668"/>
+            <rect x="19" y="9" width="12" height="12" rx="2" transform="rotate(45 25 15)" fill="#FFFFFF"/>
+            <circle cx="25" cy="15" r="2.6" fill="#E1251B"/>
+          </g>
+          <text x="56" y="38" font-family="'Plus Jakarta Sans', sans-serif" font-weight="800" font-size="30" letter-spacing="-0.8">
+            <tspan fill="#1A3668">CuFi-</tspan><tspan fill="#E1251B">Tech</tspan>
+          </text>
+        </svg>
+      </button>
+
+      <!-- Navegación Desktop con Indicador Activo Animado -->
+      <nav class="hidden lg:flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-white/95" aria-label="Navegación principal">
+        <button type="button" data-route="home" data-section="inicio" data-nav-id="inicio"
+                class="js-nav-action js-desktop-nav px-4 py-2 rounded-xl bg-white text-[#4E8D29] shadow-sm transition-all duration-300">
+          INICIO
+        </button>
+        <button type="button" data-route="catalog" data-nav-id="catalogo"
+                class="js-nav-action js-desktop-nav px-4 py-2 rounded-xl hover:bg-white/15 transition-all duration-300 flex items-center gap-1.5">
+          <span>CATÁLOGO</span>
+          <span class="px-1.5 py-0.5 rounded-md bg-white/20 text-[10px] font-mono">16</span>
+        </button>
+        <button type="button" data-route="home" data-section="nosotros" data-nav-id="nosotros"
+                class="js-nav-action js-desktop-nav px-4 py-2 rounded-xl hover:bg-white/15 transition-all duration-300">
+          NOSOTROS
+        </button>
+        <button type="button" data-route="home" data-section="contacto" data-nav-id="contacto"
+                class="js-nav-action js-desktop-nav px-4 py-2 rounded-xl hover:bg-white/15 transition-all duration-300">
+          CONTACTO
+        </button>
+      </nav>
+
+      <!-- Acciones Derecha: Tema + Botón Cotizar con Contador en Vivo + Menú Móvil -->
+      <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+        <button type="button" id="theme-toggle-btn" aria-label="Cambiar modo claro u oscuro"
+                class="w-10 h-10 rounded-xl bg-white/15 hover:bg-white/25 border border-white/25 flex items-center justify-center text-white transition active:scale-95">
+          <i id="theme-toggle-icon" class="fa-solid fa-moon text-sm"></i>
+        </button>
+
+        <button type="button" id="header-open-quote-drawer-btn"
+                class="inline-flex items-center gap-2 bg-white text-[#4E8D29] hover:bg-lime-50 px-3 sm:px-4 py-2.5 rounded-xl font-extrabold text-xs uppercase tracking-wide shadow-md transition active:scale-95">
+          <i class="fa-brands fa-whatsapp text-base text-[#25D366]"></i>
+          <span class="hidden sm:inline">Cotizar</span>
+          <span id="header-quote-badge" class="px-1.5 py-0.5 rounded-full bg-[#4E8D29] text-white font-mono text-[11px] leading-none">0</span>
+        </button>
+
+        <!-- Botón Hamburguesa Móvil -->
+        <button type="button" id="mobile-menu-open-btn" aria-label="Abrir menú"
+                class="lg:hidden w-11 h-11 rounded-xl hover:bg-white/15 flex items-center justify-center text-white transition active:scale-95">
+          <i class="fa-solid fa-bars text-xl"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ========================================================================
+       MENÚ MÓVIL FULL-SCREEN VERDE (#4E8D29) CON ENTRADA ESCALONADA SUAVE
+       ======================================================================== -->
+  <div id="mobile-menu-overlay" class="fixed inset-0 z-50 bg-[#4E8D29] text-white flex flex-col justify-between p-5 sm:p-8 overflow-y-auto" aria-hidden="true">
+    <div>
+      <!-- Cabecera del Drawer con Logo en píldora blanca y botón X -->
+      <div class="flex items-center justify-between gap-3 pb-6">
+        <button type="button" data-route="home" data-section="inicio" class="js-drawer-link inline-flex items-center bg-white px-3 py-1.5 rounded-xl shadow-md">
+          <svg class="h-7 w-auto" viewBox="0 0 215 56" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <g transform="translate(6, 4)">
+              <rect x="14" y="18" width="22" height="22" rx="4" transform="rotate(45 25 29)" fill="#78BE20"/>
+              <rect x="14" y="11" width="22" height="22" rx="4" transform="rotate(45 25 22)" fill="#E1251B"/>
+              <rect x="14" y="4" width="22" height="22" rx="4" transform="rotate(45 25 15)" fill="#1A3668"/>
+              <rect x="19" y="9" width="12" height="12" rx="2" transform="rotate(45 25 15)" fill="#FFFFFF"/>
+              <circle cx="25" cy="15" r="2.6" fill="#E1251B"/>
+            </g>
+            <text x="56" y="38" font-family="'Plus Jakarta Sans', sans-serif" font-weight="800" font-size="30" letter-spacing="-0.8">
+              <tspan fill="#1A3668">CuFi-</tspan><tspan fill="#E1251B">Tech</tspan>
+            </text>
+          </svg>
+        </button>
+
+        <button type="button" id="mobile-menu-close-btn" aria-label="Cerrar menú"
+                class="w-11 h-11 rounded-xl hover:bg-white/15 flex items-center justify-center text-white text-2xl transition">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <!-- Los 4 Enlaces Oficiales con Íconos y Animación Escalonada -->
+      <nav class="mt-2 rounded-2xl overflow-hidden border border-white/25 divide-y divide-white/20 shadow-xl">
+        <button type="button" data-route="home" data-section="inicio" data-nav-target="inicio"
+                class="js-drawer-link js-drawer-item w-full text-left flex items-center gap-4 px-5 py-4 bg-white text-[#4E8D29] font-extrabold text-base tracking-wider uppercase">
+          <i class="fa-solid fa-house w-5 text-center text-lg"></i>
+          <span>INICIO</span>
+        </button>
+        <button type="button" data-route="catalog" data-nav-target="catalogo"
+                class="js-drawer-link js-drawer-item w-full text-left flex items-center justify-between px-5 py-4 text-white hover:bg-white/10 font-extrabold text-base tracking-wider uppercase">
+          <span class="flex items-center gap-4">
+            <i class="fa-solid fa-cube w-5 text-center text-lg"></i>
+            <span>CATÁLOGO COMPLETO</span>
+          </span>
+          <span class="px-2 py-0.5 rounded-lg bg-white/20 text-xs font-mono">16</span>
+        </button>
+        <button type="button" data-route="home" data-section="nosotros" data-nav-target="nosotros"
+                class="js-drawer-link js-drawer-item w-full text-left flex items-center gap-4 px-5 py-4 text-white hover:bg-white/10 font-extrabold text-base tracking-wider uppercase">
+          <i class="fa-solid fa-users w-5 text-center text-lg"></i>
+          <span>NOSOTROS</span>
+        </button>
+        <button type="button" data-route="home" data-section="contacto" data-nav-target="contacto"
+                class="js-drawer-link js-drawer-item w-full text-left flex items-center gap-4 px-5 py-4 text-white hover:bg-white/10 font-extrabold text-base tracking-wider uppercase">
+          <i class="fa-regular fa-envelope w-5 text-center text-lg"></i>
+          <span>CONTACTO</span>
+        </button>
+      </nav>
+    </div>
+
+    <!-- Pie del Drawer con WhatsApp Directo -->
+    <div class="pt-6 border-t border-white/20 space-y-3">
+      <a href="https://wa.me/524491035811?text=Hola%20CuFi-Tech%2C%20me%20gustar%C3%ADa%20solicitar%20una%20cotizaci%C3%B3n."
+         target="_blank" rel="noopener"
+         class="w-full py-3.5 px-5 rounded-2xl bg-white text-[#4E8D29] font-extrabold text-sm flex items-center justify-center gap-2.5 shadow-lg">
+        <i class="fa-brands fa-whatsapp text-xl text-[#25D366]"></i>
+        <span>WhatsApp: 449-103-5811</span>
+      </a>
+      <p class="text-center text-xs text-white/80 font-medium">Plaza Fundición, Aguascalientes, Ags., México</p>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       VISTA 1: LANDING PAGE EJECUTIVA (#view-home)
+       ======================================================================== -->
+  <main id="view-home" class="spa-view view-active">
+
+    <!-- 1. WELCOME BANNER STRIP -->
+    <section id="inicio" class="bg-white dark:bg-slate-900 border-b-4 border-[#4E8D29] shadow-sm transition-colors">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 py-4 sm:py-5 flex items-center justify-between gap-3 sm:gap-6">
+        
+        <!-- Logo CuFi-Tech Izquierda -->
+        <div class="shrink-0">
+          <svg class="h-8 sm:h-11 w-auto" viewBox="0 0 215 56" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="CuFi-Tech">
+            <g transform="translate(4, 4)">
+              <rect x="14" y="18" width="22" height="22" rx="4" transform="rotate(45 25 29)" fill="#78BE20"/>
+              <rect x="14" y="11" width="22" height="22" rx="4" transform="rotate(45 25 22)" fill="#E1251B"/>
+              <rect x="14" y="4" width="22" height="22" rx="4" transform="rotate(45 25 15)" fill="#1A3668"/>
+              <rect x="19" y="9" width="12" height="12" rx="2" transform="rotate(45 25 15)" fill="#FFFFFF"/>
+              <circle cx="25" cy="15" r="2.6" fill="#E1251B"/>
+            </g>
+            <text x="54" y="38" font-family="'Plus Jakarta Sans', sans-serif" font-weight="800" font-size="30" letter-spacing="-0.8">
+              <tspan fill="#1A3668">CuFi-</tspan><tspan fill="#E1251B">Tech</tspan>
+            </text>
+          </svg>
+        </div>
+
+        <!-- Texto Central de Bienvenida -->
+        <div class="min-w-0 flex-1">
+          <h1 class="font-extrabold text-sm sm:text-xl md:text-2xl tracking-tight text-slate-900 dark:text-white uppercase leading-tight">
+            BIENVENIDO A CUFITECH
+          </h1>
+          <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mt-0.5 line-clamp-2 sm:line-clamp-none">
+            Productos textiles y promocionales personalizados con alta calidad e innovación
+          </p>
+        </div>
+
+        <!-- Botón Cuadrado Verde con Cubo 3D que abre la Vista Dedicada de Catálogo -->
+        <button type="button" data-route="catalog" aria-label="Ir al Catálogo Completo" title="Abrir Catálogo Completo"
+                class="js-nav-action btn-cufi w-12 h-12 sm:w-14 sm:h-14 rounded-2xl flex items-center justify-center text-white text-xl sm:text-2xl shrink-0">
+          <i class="fa-solid fa-cube"></i>
+        </button>
+      </div>
+    </section>
+
+    <!-- 2. CARRUSEL DE PROMOCIONES (6 SLIDES CON SWIPE TÁCTIL Y DTF UV FLYER) -->
+    <section id="promociones" class="py-10 sm:py-16 bg-slate-50 dark:bg-slate-950">
+      <div class="max-w-4xl mx-auto px-4 sm:px-6 reveal-up">
+        
+        <div class="text-center mb-7 sm:mb-9">
+          <h2 class="font-extrabold text-2xl sm:text-3xl tracking-tight text-slate-900 dark:text-white uppercase">
+            PROMOCIONES
+          </h2>
+          <div class="w-14 h-1.5 bg-[#4E8D29] rounded-full mx-auto mt-2.5"></div>
+        </div>
+
+        <div class="relative bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 rounded-3xl p-3 sm:p-5 shadow-xl">
+          
+          <!-- Contador Superior Derecho ("1 / 6") -->
+          <div id="promo-counter-badge"
+               class="absolute top-6 right-6 sm:top-8 sm:right-8 z-20 px-3.5 py-1.5 rounded-xl bg-slate-950/85 backdrop-blur-md text-white font-mono text-xs sm:text-sm font-bold shadow-lg border border-white/15">
+            1 / 6
+          </div>
+
+          <!-- Botón Flecha Izquierda -->
+          <button type="button" id="promo-prev-btn" aria-label="Promoción anterior"
+                  class="absolute left-2 sm:left-3 top-1/2 -translate-y-1/2 z-20 w-11 h-11 sm:w-12 sm:h-12 rounded-xl bg-[#4E8D29] hover:bg-[#3B6E1D] text-white shadow-xl flex items-center justify-center transition active:scale-95">
+            <i class="fa-solid fa-chevron-left text-base sm:text-lg"></i>
+          </button>
+
+          <!-- Botón Flecha Derecha -->
+          <button type="button" id="promo-next-btn" aria-label="Siguiente promoción"
+                  class="absolute right-2 sm:right-3 top-1/2 -translate-y-1/2 z-20 w-11 h-11 sm:w-12 sm:h-12 rounded-xl bg-[#4E8D29] hover:bg-[#3B6E1D] text-white shadow-xl flex items-center justify-center transition active:scale-95">
+            <i class="fa-solid fa-chevron-right text-base sm:text-lg"></i>
+          </button>
+
+          <!-- Viewport del Slide (Soporta Swipe Táctil) -->
+          <div id="promo-carousel-viewport" class="overflow-hidden rounded-2xl select-none">
+            <div id="promo-slides-track" class="flex transition-transform duration-500" style="transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);">
+              <!-- Los 6 Slides se inyectan vía JavaScript -->
+            </div>
+          </div>
+
+          <!-- Puntos Indicadores Inferiores + CTA Rápido -->
+          <div class="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-3 px-2">
+            <div id="promo-dots-container" class="flex items-center gap-2"></div>
+
+            <button type="button" id="promo-apply-current-btn"
+                    class="w-full sm:w-auto btn-cufi px-5 py-3 rounded-xl font-bold text-xs sm:text-sm inline-flex items-center justify-center gap-2">
+              <i class="fa-brands fa-whatsapp text-base"></i>
+              <span>Cotizar esta promoción</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. NUESTROS SERVICIOS — 4 DIVISIONES OFICIALES (NAVEGAN AL CATÁLOGO FILTRADO) -->
+    <section id="servicios" class="py-12 sm:py-16 bg-white dark:bg-slate-900 border-t border-b border-slate-200/80 dark:border-slate-800/80">
+      <div class="max-w-5xl mx-auto px-4 sm:px-6">
+        
+        <div class="text-center mb-8 sm:mb-10 reveal-up">
+          <h2 class="font-extrabold text-2xl sm:text-3xl tracking-tight text-slate-900 dark:text-white uppercase">
+            NUESTROS SERVICIOS
+          </h2>
+          <div class="w-14 h-1.5 bg-[#4E8D29] rounded-full mx-auto mt-2.5"></div>
+          <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-3 max-w-xl mx-auto">
+            Selecciona cualquiera de nuestras 4 divisiones especializadas para abrir el catálogo filtrado por esa línea.
+          </p>
+        </div>
+
+        <!-- Grid 2x2 en Desktop, Apilado en Móvil -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
+          
+          <!-- División 1: CuFi-Tech -->
+          <button type="button" data-division="CuFi-Tech" style="--stagger-delay: 0ms;"
+                  class="js-open-division-catalog reveal-up cufi-card-interactive group bg-slate-50/90 dark:bg-slate-800/80 hover:bg-white dark:hover:bg-slate-800 border border-slate-200/90 dark:border-slate-700 hover:border-[#4E8D29] rounded-3xl p-6 sm:p-8 flex flex-col items-center justify-between text-center gap-4">
+            <div class="h-24 sm:h-28 flex items-center justify-center w-full bg-white rounded-2xl p-4 shadow-2xs border border-slate-100">
+              <svg class="h-14 sm:h-16 w-auto group-hover:scale-105 transition-transform duration-300" viewBox="0 0 240 68" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <g transform="translate(10, 6)">
+                  <rect x="16" y="22" width="26" height="26" rx="5" transform="rotate(45 29 35)" fill="#78BE20"/>
+                  <rect x="16" y="13" width="26" height="26" rx="5" transform="rotate(45 29 26)" fill="#E1251B"/>
+                  <rect x="16" y="4" width="26" height="26" rx="5" transform="rotate(45 29 17)" fill="#1A3668"/>
+                  <rect x="22" y="10" width="14" height="14" rx="2.5" transform="rotate(45 29 17)" fill="#FFFFFF"/>
+                  <circle cx="29" cy="17" r="3" fill="#E1251B"/>
+                </g>
+                <text x="68" y="45" font-family="'Plus Jakarta Sans', sans-serif" font-weight="800" font-size="34" letter-spacing="-1">
+                  <tspan fill="#1A3668">CuFi-</tspan><tspan fill="#E1251B">Tech</tspan>
+                </text>
+              </svg>
+            </div>
+            <div class="space-y-1">
+              <p class="text-xs sm:text-sm font-semibold text-slate-600 dark:text-slate-300">
+                Textiles, uniformes empresariales, gorras y seguridad industrial
+              </p>
+              <span class="inline-flex items-center gap-1.5 text-xs font-extrabold text-[#4E8D29] group-hover:translate-x-1 transition-transform">
+                <span>Explorar división en catálogo</span>
+                <i class="fa-solid fa-arrow-right text-[10px]"></i>
+              </span>
+            </div>
+          </button>
+
+          <!-- División 2: BORDADOS CuFi-Tech -->
+          <button type="button" data-division="Bordados" style="--stagger-delay: 80ms;"
+                  class="js-open-division-catalog reveal-up cufi-card-interactive group bg-slate-50/90 dark:bg-slate-800/80 hover:bg-white dark:hover:bg-slate-800 border border-slate-200/90 dark:border-slate-700 hover:border-[#4E8D29] rounded-3xl p-6 sm:p-8 flex flex-col items-center justify-between text-center gap-4">
+            <div class="h-24 sm:h-28 flex items-center justify-center w-full bg-white rounded-2xl p-4 shadow-2xs border border-slate-100">
+              <svg class="h-16 sm:h-20 w-auto group-hover:scale-105 transition-transform duration-300" viewBox="0 0 280 96" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M56 76C26 60 36 22 104 14C128 11 150 13 166 17" stroke="#E1251B" stroke-width="4.5" stroke-linecap="round"/>
+                <path d="M114 8L148 24L144 27L111 11Z" fill="#1A3668"/>
+                <ellipse cx="117" cy="11" rx="3" ry="1.3" transform="rotate(24 117 11)" fill="#FFFFFF"/>
+                <path d="M180 62C200 54 224 68 248 86" stroke="#1A3668" stroke-width="4.5" stroke-linecap="round"/>
+                <text x="142" y="54" text-anchor="middle" font-family="'Plus Jakarta Sans', sans-serif" font-weight="800" font-size="33" letter-spacing="0.5" fill="#1A3668">
+                  BORDADOS
+                </text>
+                <text x="142" y="76" text-anchor="middle" font-family="'Plus Jakarta Sans', sans-serif" font-weight="800" font-size="20" letter-spacing="-0.4">
+                  <tspan fill="#1A3668">CuFi-</tspan><tspan fill="#E1251B">Tech</tspan>
+                </text>
+              </svg>
+            </div>
+            <div class="space-y-1">
+              <p class="text-xs sm:text-sm font-semibold text-slate-600 dark:text-slate-300">
+                Bordado computarizado de alta precisión, ponchado y parches 3D
+              </p>
+              <span class="inline-flex items-center gap-1.5 text-xs font-extrabold text-[#4E8D29] group-hover:translate-x-1 transition-transform">
+                <span>Explorar bordados en catálogo</span>
+                <i class="fa-solid fa-arrow-right text-[10px]"></i>
+              </span>
+            </div>
+          </button>
+
+          <!-- División 3: Promo Tech -->
+          <button type="button" data-division="Promo Tech" style="--stagger-delay: 160ms;"
+                  class="js-open-division-catalog reveal-up cufi-card-interactive group bg-slate-50/90 dark:bg-slate-800/80 hover:bg-white dark:hover:bg-slate-800 border border-slate-200/90 dark:border-slate-700 hover:border-[#4E8D29] rounded-3xl p-6 sm:p-8 flex flex-col items-center justify-between text-center gap-4">
+            <div class="h-24 sm:h-28 flex items-center justify-center w-full bg-white rounded-2xl p-4 shadow-2xs border border-slate-100">
+              <svg class="h-16 sm:h-20 w-auto group-hover:scale-105 transition-transform duration-300" viewBox="0 0 280 96" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M22 26L46 10L74 24V78C74 82.4 70.4 86 66 86H30C25.6 86 22 82.4 22 78V26Z" fill="#0B3B8C"/>
+                <circle cx="48" cy="21" r="4.5" fill="#FFFFFF"/>
+                <path d="M48 16C48 9 58 7 63 12" stroke="#0B3B8C" stroke-width="3" stroke-linecap="round"/>
+                <text x="48" y="72" text-anchor="middle" font-family="'Plus Jakarta Sans', sans-serif" font-weight="800" font-size="48" fill="#FFFFFF">P</text>
+                <text x="80" y="54" font-family="'Plus Jakarta Sans', sans-serif" font-weight="800" font-size="44" letter-spacing="-1.5" fill="#0B3B8C">
+                  romo
+                </text>
+                <text x="195" y="83" font-family="'Plus Jakarta Sans', sans-serif" font-weight="800" font-size="25" letter-spacing="-0.5" fill="#0B3B8C">
+                  Tech
+                </text>
+              </svg>
+            </div>
+            <div class="space-y-1">
+              <p class="text-xs sm:text-sm font-semibold text-slate-600 dark:text-slate-300">
+                Artículos promocionales, termos, plumas, libretas y regalos corporativos
+              </p>
+              <span class="inline-flex items-center gap-1.5 text-xs font-extrabold text-[#4E8D29] group-hover:translate-x-1 transition-transform">
+                <span>Explorar promocionales</span>
+                <i class="fa-solid fa-arrow-right text-[10px]"></i>
+              </span>
+            </div>
+          </button>
+
+          <!-- División 4: STAMP TECH -->
+          <button type="button" data-division="Stamp Tech" style="--stagger-delay: 240ms;"
+                  class="js-open-division-catalog reveal-up cufi-card-interactive group bg-slate-50/90 dark:bg-slate-800/80 hover:bg-white dark:hover:bg-slate-800 border border-slate-200/90 dark:border-slate-700 hover:border-[#4E8D29] rounded-3xl p-6 sm:p-8 flex flex-col items-center justify-between text-center gap-4">
+            <div class="h-24 sm:h-28 flex items-center justify-center w-full bg-white rounded-2xl p-4 shadow-2xs border border-slate-100">
+              <svg class="h-16 sm:h-20 w-auto group-hover:scale-105 transition-transform duration-300" viewBox="0 0 280 96" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <text x="140" y="34" text-anchor="middle" font-family="'Plus Jakarta Sans', sans-serif" font-weight="800" font-size="30" letter-spacing="2" fill="#0F172A">
+                  STAMP
+                </text>
+                <polygon points="44,44 68,44 80,65 68,86 44,86 32,65" fill="#00AEEF"/>
+                <text x="56" y="74" text-anchor="middle" font-family="'Plus Jakarta Sans', sans-serif" font-weight="800" font-size="26" fill="#FFFFFF">T</text>
+                <polygon points="100,44 124,44 136,65 124,86 100,86 88,65" fill="#EC008C"/>
+                <text x="112" y="74" text-anchor="middle" font-family="'Plus Jakarta Sans', sans-serif" font-weight="800" font-size="26" fill="#FFFFFF">E</text>
+                <polygon points="156,44 180,44 192,65 180,86 156,86 144,65" fill="#FFD100"/>
+                <text x="168" y="74" text-anchor="middle" font-family="'Plus Jakarta Sans', sans-serif" font-weight="800" font-size="26" fill="#FFFFFF">C</text>
+                <polygon points="212,44 236,44 248,65 236,86 212,86 200,65" fill="#111827"/>
+                <text x="224" y="74" text-anchor="middle" font-family="'Plus Jakarta Sans', sans-serif" font-weight="800" font-size="26" fill="#FFFFFF">H</text>
+              </svg>
+            </div>
+            <div class="space-y-1">
+              <p class="text-xs sm:text-sm font-semibold text-slate-600 dark:text-slate-300">
+                Impresión DTF UV para rígidos, papelería corporativa y sellos al momento
+              </p>
+              <span class="inline-flex items-center gap-1.5 text-xs font-extrabold text-[#4E8D29] group-hover:translate-x-1 transition-transform">
+                <span>Explorar sellos y DTF UV</span>
+                <i class="fa-solid fa-arrow-right text-[10px]"></i>
+              </span>
+            </div>
+          </button>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. ACCESO RÁPIDO A CATEGORÍAS DESTACADAS + PUERTA AL CATÁLOGO COMPLETO -->
+    <section id="categorias-home" class="py-12 sm:py-16 bg-slate-50 dark:bg-slate-950">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 space-y-8">
+        
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 reveal-up">
+          <div>
+            <span class="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-[#4E8D29] dark:text-[#78BE20]">
+              <i class="fa-solid fa-award"></i> Catálogo CuFi-Tech
+            </span>
+            <h2 class="font-extrabold text-2xl sm:text-3xl tracking-tight text-slate-900 dark:text-white uppercase mt-1">
+              CATEGORÍAS DESTACADAS
+            </h2>
+          </div>
+
+          <button type="button" data-route="catalog"
+                  class="js-nav-action btn-cufi px-5 py-3.5 rounded-2xl font-extrabold text-xs sm:text-sm inline-flex items-center justify-center gap-2.5 self-start sm:self-auto">
+            <span>Explorar Catálogo Completo y Buscador Avanzado</span>
+            <i class="fa-solid fa-arrow-right"></i>
+          </button>
+        </div>
+
+        <!-- 4 Tarjetas Destacadas que abren directamente la Vista Dedicada de Catálogo filtrada -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
+          <button type="button" data-category="Gorras" style="--stagger-delay: 0ms;"
+                  class="js-open-category-catalog reveal-up category-card cufi-card-interactive group relative aspect-[16/11] sm:aspect-[4/3] w-full rounded-3xl overflow-hidden bg-slate-800 border-2 border-transparent hover:border-[#4E8D29] text-left">
+            <img src="https://images.unsplash.com/photo-1588850561407-ed78c282e89b?auto=format&fit=crop&w=800&q=80"
+                 onerror="this.onerror=null; this.src=getCategoryFallback('GORRAS');"
+                 alt="Gorras personalizadas CuFi-Tech"
+                 class="category-card-img w-full h-full object-cover" />
+            <div class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent"></div>
+            <div class="absolute bottom-4 left-4 right-4 flex items-center justify-between">
+              <span class="font-extrabold text-white text-base sm:text-lg tracking-wide uppercase">GORRAS</span>
+              <span class="w-8 h-8 rounded-full bg-white/20 backdrop-blur-md text-white flex items-center justify-center text-xs group-hover:bg-[#4E8D29] transition">
+                <i class="fa-solid fa-arrow-right"></i>
+              </span>
+            </div>
+          </button>
+
+          <button type="button" data-category="Promocionales" style="--stagger-delay: 75ms;"
+                  class="js-open-category-catalog reveal-up category-card cufi-card-interactive group relative aspect-[16/11] sm:aspect-[4/3] w-full rounded-3xl overflow-hidden bg-slate-800 border-2 border-transparent hover:border-[#4E8D29] text-left">
+            <img src="https://images.unsplash.com/photo-1597484661643-2f5fef640dd1?auto=format&fit=crop&w=800&q=80"
+                 onerror="this.onerror=null; this.src=getCategoryFallback('PROMOCIONALES');"
+                 alt="Artículos promocionales CuFi-Tech"
+                 class="category-card-img w-full h-full object-cover" />
+            <div class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent"></div>
+            <div class="absolute bottom-4 left-4 right-4 flex items-center justify-between">
+              <span class="font-extrabold text-white text-base sm:text-lg tracking-wide uppercase">PROMOCIONALES</span>
+              <span class="w-8 h-8 rounded-full bg-white/20 backdrop-blur-md text-white flex items-center justify-center text-xs group-hover:bg-[#4E8D29] transition">
+                <i class="fa-solid fa-arrow-right"></i>
+              </span>
+            </div>
+          </button>
+
+          <button type="button" data-category="Termos" style="--stagger-delay: 150ms;"
+                  class="js-open-category-catalog reveal-up category-card cufi-card-interactive group relative aspect-[16/11] sm:aspect-[4/3] w-full rounded-3xl overflow-hidden bg-slate-800 border-2 border-transparent hover:border-[#4E8D29] text-left">
+            <img src="https://images.unsplash.com/photo-1602143407151-7111542de6e8?auto=format&fit=crop&w=800&q=80"
+                 onerror="this.onerror=null; this.src=getCategoryFallback('TERMOS');"
+                 alt="Termos y cilindros personalizados CuFi-Tech"
+                 class="category-card-img w-full h-full object-cover" />
+            <div class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent"></div>
+            <div class="absolute bottom-4 left-4 right-4 flex items-center justify-between">
+              <span class="font-extrabold text-white text-base sm:text-lg tracking-wide uppercase">TERMOS</span>
+              <span class="w-8 h-8 rounded-full bg-white/20 backdrop-blur-md text-white flex items-center justify-center text-xs group-hover:bg-[#4E8D29] transition">
+                <i class="fa-solid fa-arrow-right"></i>
+              </span>
+            </div>
+          </button>
+
+          <button type="button" data-category="Textiles" style="--stagger-delay: 225ms;"
+                  class="js-open-category-catalog reveal-up category-card cufi-card-interactive group relative aspect-[16/11] sm:aspect-[4/3] w-full rounded-3xl overflow-hidden bg-slate-800 border-2 border-transparent hover:border-[#4E8D29] text-left">
+            <img src="https://images.unsplash.com/photo-1581655353564-df123a1eb820?auto=format&fit=crop&w=800&q=80"
+                 onerror="this.onerror=null; this.src=getCategoryFallback('TEXTILES');"
+                 alt="Playeras y textiles personalizados CuFi-Tech"
+                 class="category-card-img w-full h-full object-cover" />
+            <div class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent"></div>
+            <div class="absolute bottom-4 left-4 right-4 flex items-center justify-between">
+              <span class="font-extrabold text-white text-base sm:text-lg tracking-wide uppercase">TEXTILES</span>
+              <span class="w-8 h-8 rounded-full bg-white/20 backdrop-blur-md text-white flex items-center justify-center text-xs group-hover:bg-[#4E8D29] transition">
+                <i class="fa-solid fa-arrow-right"></i>
+              </span>
+            </div>
+          </button>
+        </div>
+
+        <!-- Banner Puente hacia la Vista Dedicada de Catálogo -->
+        <div class="reveal-up bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-5 sm:p-7 shadow-sm flex flex-col md:flex-row items-center justify-between gap-4">
+          <div class="flex items-center gap-4 text-center md:text-left">
+            <div class="hidden sm:flex w-14 h-14 rounded-2xl bg-[#4E8D29]/12 text-[#4E8D29] dark:text-[#78BE20] items-center justify-center text-2xl shrink-0">
+              <i class="fa-solid fa-layer-group"></i>
+            </div>
+            <div>
+              <h3 class="font-extrabold text-base sm:text-lg text-slate-900 dark:text-white">
+                ¿Buscas Papelería, Seguridad Industrial, Sellos o DTF UV por metro?
+              </h3>
+              <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">
+                Accede a nuestra vista dedicada del catálogo completo con las 8 categorías, buscador instantáneo y cotizador rápido.
+              </p>
+            </div>
+          </div>
+          <button type="button" data-route="catalog"
+                  class="js-nav-action w-full md:w-auto px-6 py-3.5 rounded-2xl bg-slate-900 dark:bg-white text-white dark:text-slate-950 hover:bg-[#4E8D29] dark:hover:bg-[#78BE20] dark:hover:text-slate-950 font-extrabold text-xs sm:text-sm transition inline-flex items-center justify-center gap-2 shrink-0">
+            <span>Abrir Catálogo (8 Categorías)</span>
+            <i class="fa-solid fa-up-right-from-square text-xs"></i>
+          </button>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- 5. GALERÍA (TRABAJOS REALIZADOS + INSTALACIONES DEL LOCAL) -->
+    <section id="galeria" class="py-12 sm:py-16 bg-white dark:bg-slate-900 border-t border-b border-slate-200/80 dark:border-slate-800/80">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6">
+        
+        <div class="text-center mb-8 sm:mb-10 reveal-up">
+          <h2 class="font-extrabold text-2xl sm:text-3xl tracking-tight text-slate-900 dark:text-white uppercase">
+            GALERÍA
+          </h2>
+          <div class="w-14 h-1.5 bg-[#4E8D29] rounded-full mx-auto mt-2.5"></div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8">
+          
+          <!-- Tarjeta 1: TRABAJOS REALIZADOS -->
+          <div style="--stagger-delay: 0ms;" class="reveal-up cufi-card-interactive bg-slate-50 dark:bg-slate-800/70 border border-slate-200/90 dark:border-slate-700 rounded-3xl p-5 sm:p-6 flex flex-col justify-between space-y-4">
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="font-extrabold text-sm sm:text-base tracking-wider uppercase text-slate-900 dark:text-white">
+                TRABAJOS REALIZADOS
+              </h3>
+              <span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-[#4E8D29]/15 text-[#4E8D29] dark:text-[#78BE20]">
+                Calidad Real
+              </span>
+            </div>
+
+            <button type="button" data-zoom-title="Trabajos Realizados — CuFi-Tech"
+                    data-zoom-desc="Letreros neón LED personalizados, impresión DTF UV, bordado industrial y artículos promocionales entregados en Aguascalientes."
+                    data-zoom-img="https://images.unsplash.com/photo-1563245372-f21724e3856d?auto=format&fit=crop&w=1000&q=80"
+                    class="js-gallery-zoom group relative aspect-[16/10] w-full rounded-2xl overflow-hidden bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-md text-left">
+              <img src="https://images.unsplash.com/photo-1563245372-f21724e3856d?auto=format&fit=crop&w=1000&q=80"
+                   onerror="this.onerror=null; this.src=getCategoryFallback('TRABAJOS REALIZADOS CUFITECH');"
+                   alt="Trabajos realizados CuFi-Tech neón LED y promocionales"
+                   class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+              <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent"></div>
+              <div class="absolute bottom-3 left-3 right-3 flex items-center justify-between text-white">
+                <span class="text-xs font-bold">Neón LED, Bordados, DTF UV y Termos</span>
+                <span class="w-8 h-8 rounded-xl bg-white/20 backdrop-blur-md flex items-center justify-center text-xs">
+                  <i class="fa-solid fa-magnifying-glass-plus"></i>
+                </span>
+              </div>
+            </button>
+
+            <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+              Muestras reales de proyectos fabricados para negocios, restaurantes, empresas industriales y marcas locales.
+            </p>
+          </div>
+
+          <!-- Tarjeta 2: INSTALACIONES DEL LOCAL -->
+          <div style="--stagger-delay: 120ms;" class="reveal-up cufi-card-interactive bg-slate-50 dark:bg-slate-800/70 border border-slate-200/90 dark:border-slate-700 rounded-3xl p-5 sm:p-6 flex flex-col justify-between space-y-4">
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="font-extrabold text-sm sm:text-base tracking-wider uppercase text-slate-900 dark:text-white">
+                INSTALACIONES DEL LOCAL
+              </h3>
+              <span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-[#1A3668]/12 text-[#1A3668] dark:text-sky-300">
+                Plaza Fundición, Ags.
+              </span>
+            </div>
+
+            <button type="button" data-zoom-title="Showroom y Taller de Producción — CuFi-Tech"
+                    data-zoom-desc="Visítanos en Plaza Fundición, Av. Fundición 1724 - Local 102, Col. Las Brisas, Aguascalientes, Ags. Contamos con muestrario físico de prendas, bordados y sellos."
+                    data-zoom-img="https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&w=1000&q=80"
+                    class="js-gallery-zoom group relative aspect-[16/10] w-full rounded-2xl overflow-hidden bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-md text-left">
+              <img src="https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&w=1000&q=80"
+                   onerror="this.onerror=null; this.src=getCategoryFallback('SHOWROOM & TALLER CUFITECH');"
+                   alt="Instalaciones y taller de producción CuFi-Tech Aguascalientes"
+                   class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+              <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent"></div>
+              <div class="absolute bottom-3 left-3 right-3 flex items-center justify-between text-white">
+                <span class="text-xs font-bold">Showroom & Taller • Av. Fundición 1724</span>
+                <span class="w-8 h-8 rounded-xl bg-white/20 backdrop-blur-md flex items-center justify-center text-xs">
+                  <i class="fa-solid fa-magnifying-glass-plus"></i>
+                </span>
+              </div>
+            </button>
+
+            <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+              Atención directa en mostrador con exhibición física de calidades de tela, hilos de bordado y acabados DTF UV.
+            </p>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. NOSOTROS & CONTACTO (COTIZADOR WHATSAPP 449-103-5811 + UBICACIÓN) -->
+    <section id="nosotros" class="py-12 sm:py-16 bg-slate-50 dark:bg-slate-950">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 space-y-14">
+        
+        <!-- Bloque NOSOTROS -->
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 sm:p-10 shadow-sm grid lg:grid-cols-12 gap-8 items-center reveal-up">
+          <div class="lg:col-span-7 space-y-4">
+            <span class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider bg-[#4E8D29]/12 text-[#4E8D29] dark:text-[#78BE20]">
+              <i class="fa-solid fa-users"></i> NOSOTROS
+            </span>
+            <h2 class="font-extrabold text-2xl sm:text-3xl text-slate-900 dark:text-white tracking-tight">
+              Productos textiles y promocionales personalizados con alta calidad e innovación
+            </h2>
+            <p class="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed">
+              En <strong>CuFi-Tech</strong> integramos cuatro especialidades bajo un mismo techo en Aguascalientes: bordado computarizado, impresión DTF UV de última generación, artículos promocionales y sellos al momento. Acompañamos a empresas, emprendedores e instituciones desde la muestra inicial hasta la entrega puntual de todo su pedido.
+            </p>
+          </div>
+
+          <div class="lg:col-span-5 grid grid-cols-2 gap-3 sm:gap-4">
+            <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-700">
+              <p class="font-mono font-extrabold text-xl sm:text-2xl text-[#4E8D29] dark:text-[#78BE20]">4 en 1</p>
+              <p class="text-xs font-bold text-slate-700 dark:text-slate-200 mt-1">Divisiones Especializadas</p>
+            </div>
+            <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-700">
+              <p class="font-mono font-extrabold text-xl sm:text-2xl text-[#1A3668] dark:text-sky-400">DTF UV</p>
+              <p class="text-xs font-bold text-slate-700 dark:text-slate-200 mt-1">Ancho de 40 cm</p>
+            </div>
+            <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-700">
+              <p class="font-mono font-extrabold text-xl sm:text-2xl text-[#E1251B]">Al Momento</p>
+              <p class="text-xs font-bold text-slate-700 dark:text-slate-200 mt-1">Sellos StampTech</p>
+            </div>
+            <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-700">
+              <p class="font-mono font-extrabold text-xl sm:text-2xl text-slate-900 dark:text-white">Ags, MX</p>
+              <p class="text-xs font-bold text-slate-700 dark:text-slate-200 mt-1">Envíos Locales y Nacionales</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bloque CONTACTO: Cotizador WhatsApp + Ubicación -->
+        <div id="contacto" class="space-y-8 reveal-up">
+          <div class="text-center">
+            <h2 class="font-extrabold text-2xl sm:text-3xl tracking-tight text-slate-900 dark:text-white uppercase">
+              CONTACTO Y COTIZACIÓN DIRECTA
+            </h2>
+            <div class="w-14 h-1.5 bg-[#4E8D29] rounded-full mx-auto mt-2.5"></div>
+          </div>
+
+          <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-5 sm:p-8 lg:p-10 shadow-xl grid lg:grid-cols-12 gap-8 items-start">
+            
+            <!-- Formulario Cotizador (7 cols) -->
+            <div class="lg:col-span-7 space-y-5">
+              <div class="flex items-center justify-between gap-3 pb-4 border-b border-slate-200 dark:border-slate-800">
+                <div>
+                  <span class="font-mono text-xs font-bold uppercase tracking-wider text-[#4E8D29] dark:text-[#78BE20]">
+                    Respuesta Rápida por WhatsApp
+                  </span>
+                  <h3 class="font-extrabold text-lg sm:text-2xl text-slate-900 dark:text-white mt-0.5">
+                    Arma tu solicitud en segundos
+                  </h3>
+                </div>
+                <a href="tel:+524491035811" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 font-mono text-xs font-bold text-slate-800 dark:text-slate-200 hover:border-[#4E8D29] border border-transparent transition shrink-0">
+                  <i class="fa-solid fa-phone text-[#4E8D29] mr-1"></i> 449-103-5811
+                </a>
+              </div>
+
+              <!-- Badge de Promoción Aplicada -->
+              <div id="quote-promo-banner" class="hidden p-3.5 rounded-2xl bg-[#4E8D29]/12 border border-[#4E8D29]/30 flex items-center justify-between gap-3">
+                <div class="flex items-center gap-2.5 min-w-0">
+                  <i class="fa-solid fa-tag text-[#4E8D29] shrink-0"></i>
+                  <span id="quote-promo-text" class="text-xs font-extrabold text-slate-900 dark:text-white truncate"></span>
+                </div>
+                <button type="button" id="quote-promo-clear" class="text-xs font-bold text-[#E1251B] hover:underline shrink-0">
+                  Quitar
+                </button>
+              </div>
+
+              <!-- Lista de Productos Seleccionados del Catálogo -->
+              <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-700 space-y-2">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-xs font-bold text-slate-800 dark:text-slate-200">
+                    Productos seleccionados del catálogo (<span id="quote-count-inline" class="font-mono text-[#4E8D29]">0</span>):
+                  </span>
+                  <button type="button" data-route="catalog" class="js-nav-action text-[11px] font-extrabold text-[#4E8D29] hover:underline">
+                    + Elegir en catálogo
+                  </button>
+                </div>
+                <div id="quote-selected-chips" class="flex flex-wrap gap-1.5">
+                  <span class="text-xs text-slate-500 dark:text-slate-400">
+                    Aún no agregas productos (puedes seleccionarlos en el catálogo o describirlos abajo).
+                  </span>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                <div>
+                  <label for="q-name" class="block text-[11px] font-bold text-slate-500 dark:text-slate-400 mb-1">Tu Nombre o Empresa *</label>
+                  <input type="text" id="q-name" placeholder="Ej. Sofía Hernández / Empresa SA"
+                         class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 py-3 text-sm focus:outline-none focus:border-[#4E8D29] transition" />
+                </div>
+                <div>
+                  <label for="q-quantity" class="block text-[11px] font-bold text-slate-500 dark:text-slate-400 mb-1">Cantidad Estimada</label>
+                  <select id="q-quantity"
+                          class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 py-3 text-sm focus:outline-none focus:border-[#4E8D29] transition">
+                    <option value="1 – 11 piezas / metros">1 – 11 piezas / metros</option>
+                    <option value="12 – 29 piezas (Lote PyME)" selected>12 – 29 piezas (Lote PyME)</option>
+                    <option value="30 – 99 piezas (Empresarial)">30 – 99 piezas (Empresarial)</option>
+                    <option value="100+ piezas (Mayoreo)">100+ piezas (Mayoreo)</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                <div>
+                  <label for="q-logo" class="block text-[11px] font-bold text-slate-500 dark:text-slate-400 mb-1">Logotipo / Diseño</label>
+                  <select id="q-logo"
+                          class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 py-3 text-sm focus:outline-none focus:border-[#4E8D29] transition">
+                    <option value="Ya tengo mi logotipo listo">Ya tengo mi logotipo listo</option>
+                    <option value="Necesito ponchado / digitalización">Necesito ponchado / digitalización</option>
+                    <option value="Requiero apoyo con el diseño">Requiero apoyo con el diseño</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="q-delivery" class="block text-[11px] font-bold text-slate-500 dark:text-slate-400 mb-1">Entrega</label>
+                  <select id="q-delivery"
+                          class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 py-3 text-sm focus:outline-none focus:border-[#4E8D29] transition">
+                    <option value="Recoger en Plaza Fundición, Ags.">Recoger en Plaza Fundición, Ags.</option>
+                    <option value="Envío a domicilio en Aguascalientes">Envío a domicilio en Aguascalientes</option>
+                    <option value="Envío nacional por paquetería">Envío nacional por paquetería</option>
+                  </select>
+                </div>
+              </div>
+
+              <div>
+                <label for="q-notes" class="block text-[11px] font-bold text-slate-500 dark:text-slate-400 mb-1">Detalles adicionales (colores, tallas, medidas)</label>
+                <textarea id="q-notes" rows="3" placeholder="Ej. 25 gorras trucker negras con bordado frontal y 2 metros de DTF UV..."
+                          class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 py-3 text-sm focus:outline-none focus:border-[#4E8D29] transition"></textarea>
+              </div>
+
+              <button type="button" id="send-whatsapp-quote-btn"
+                      class="w-full bg-[#25D366] hover:bg-[#1ebe5d] text-white font-extrabold py-4 px-6 rounded-2xl shadow-lg shadow-emerald-600/25 transition flex items-center justify-center gap-2.5 text-sm sm:text-base active:scale-[0.99]">
+                <i class="fa-brands fa-whatsapp text-2xl"></i>
+                <span>Enviar Cotización por WhatsApp</span>
+              </button>
+            </div>
+
+            <!-- Vista Previa WhatsApp + Ubicación Plaza Fundición (5 cols) -->
+            <div class="lg:col-span-5 space-y-5">
+              <!-- Burbuja WhatsApp en Vivo -->
+              <div class="rounded-3xl overflow-hidden border border-slate-200 dark:border-slate-800 shadow-md">
+                <div class="bg-[#075E54] dark:bg-[#1f2c34] text-white px-4 py-3 flex items-center justify-between gap-2">
+                  <div class="flex items-center gap-2.5 min-w-0">
+                    <div class="w-9 h-9 rounded-full bg-white text-[#4E8D29] flex items-center justify-center text-sm font-extrabold shrink-0">
+                      <i class="fa-solid fa-cube"></i>
+                    </div>
+                    <div class="min-w-0">
+                      <p class="text-xs sm:text-sm font-bold truncate">CuFi-Tech Aguascalientes</p>
+                      <p class="text-[10px] text-emerald-200 flex items-center gap-1">
+                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> En línea • 449-103-5811
+                      </p>
+                    </div>
+                  </div>
+                  <button type="button" id="copy-wa-msg-btn"
+                          class="font-mono text-[11px] px-2.5 py-1 rounded-lg bg-black/25 hover:bg-black/40 text-emerald-200 transition shrink-0 flex items-center gap-1">
+                    <i class="fa-regular fa-copy"></i>
+                    <span>Copiar</span>
+                  </button>
+                </div>
+
+                <div class="wa-preview-canvas p-4 min-h-[210px] flex flex-col justify-between space-y-2">
+                  <div class="self-end max-w-[95%] wa-preview-bubble p-3.5 rounded-2xl rounded-tr-none shadow-sm space-y-1.5">
+                    <p id="wa-preview-bubble-text" class="text-xs leading-relaxed whitespace-pre-line font-medium">
+                      Hola CuFi-Tech...
+                    </p>
+                    <div class="flex items-center justify-end gap-1 text-[10px] opacity-70 font-mono">
+                      <span id="wa-preview-clock">15:30</span>
+                      <i class="fa-solid fa-check-double text-sky-500"></i>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Tarjeta Ubicación Plaza Fundición -->
+              <div class="rounded-3xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/70">
+                <div class="p-4 space-y-1.5">
+                  <p class="font-extrabold text-xs uppercase tracking-wider text-[#4E8D29] dark:text-[#78BE20]">
+                    <i class="fa-solid fa-location-dot mr-1"></i> Ubicación en Aguascalientes
+                  </p>
+                  <p class="text-xs text-slate-600 dark:text-slate-300">
+                    Plaza Fundición, Av. Fundición 1724 - Local 102, Col. Las Brisas, C.P. 20010, Aguascalientes, Ags.
+                  </p>
+                </div>
+                <iframe
+                  title="Mapa CuFi-Tech Aguascalientes"
+                  class="w-full h-44 border-0 adaptive-map"
+                  loading="lazy"
+                  referrerpolicy="no-referrer-when-downgrade"
+                  src="https://www.google.com/maps?q=Av.+Fundicion+1724,+Las+Brisas,+Aguascalientes,+Ags.&output=embed">
+                </iframe>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ========================================================================
+       VISTA 2: PÁGINA DEDICADA DE CATÁLOGO COMPLETO (#view-catalog)
+       ======================================================================== -->
+  <section id="view-catalog" class="spa-view view-hidden min-h-screen bg-slate-50 dark:bg-slate-950 pb-28">
+    
+    <!-- Barra Superior de Navegación del Catálogo (Breadcrumb + Volver a Inicio) -->
+    <div class="bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-2 text-xs font-bold text-slate-500 dark:text-slate-400">
+          <button type="button" data-route="home" data-section="inicio"
+                  class="js-nav-action hover:text-[#4E8D29] dark:hover:text-[#78BE20] transition inline-flex items-center gap-1.5">
+            <i class="fa-solid fa-house"></i>
+            <span>Inicio</span>
+          </button>
+          <i class="fa-solid fa-chevron-right text-[10px] opacity-60"></i>
+          <span class="text-slate-900 dark:text-white font-extrabold">Catálogo Completo</span>
+        </div>
+
+        <button type="button" data-route="home" data-section="inicio"
+                class="js-nav-action px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-[#4E8D29]/12 text-slate-800 dark:text-slate-200 hover:text-[#4E8D29] font-extrabold text-xs inline-flex items-center gap-2 transition">
+          <i class="fa-solid fa-arrow-left"></i>
+          <span>Volver a Inicio</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 pt-8 sm:pt-12 space-y-10">
+      
+      <!-- Encabezado NUESTRAS CATEGORÍAS + Buscador Avanzado + Chips Rápidos -->
+      <div class="text-center max-w-3xl mx-auto space-y-4">
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider bg-[#4E8D29]/12 text-[#4E8D29] dark:text-[#78BE20]">
+          <i class="fa-solid fa-cube"></i> Explorador Oficial de Productos
+        </span>
+        <h1 class="font-extrabold text-2xl sm:text-4xl tracking-tight text-slate-900 dark:text-white uppercase leading-tight">
+          NUESTRAS CATEGORÍAS
+        </h1>
+        <div class="w-16 h-1.5 bg-[#4E8D29] rounded-full mx-auto"></div>
+
+        <!-- Buscador Avanzado en Tiempo Real -->
+        <div class="pt-2">
+          <label for="catalog-search-input" class="sr-only">Buscar producto</label>
+          <div class="relative">
+            <i class="fa-solid fa-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 text-base pointer-events-none"></i>
+            <input type="text" id="catalog-search-input"
+                   placeholder="¿Qué producto buscas? Ej. gorras, playeras, termos, DTF UV, sellos..."
+                   class="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-2xl pl-11 pr-11 py-4 text-sm text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:border-[#4E8D29] focus:ring-2 focus:ring-[#4E8D29]/20 shadow-sm transition" />
+            <button type="button" id="clear-search-btn" aria-label="Limpiar búsqueda"
+                    class="hidden absolute right-3 top-1/2 -translate-y-1/2 w-7 h-7 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 hover:text-slate-900 dark:hover:text-white flex items-center justify-center text-sm font-bold transition">
+              ×
+            </button>
+          </div>
+
+          <!-- Chips de Búsqueda Rápida -->
+          <div class="flex flex-wrap items-center justify-center gap-1.5 pt-3">
+            <span class="text-[11px] font-bold text-slate-400 mr-1">Búsquedas rápidas:</span>
+            <button type="button" data-quick-term="Gorras" class="js-quick-search px-2.5 py-1 rounded-full text-xs font-bold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:border-[#4E8D29] hover:text-[#4E8D29] transition">Gorras</button>
+            <button type="button" data-quick-term="DTF UV" class="js-quick-search px-2.5 py-1 rounded-full text-xs font-bold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:border-[#4E8D29] hover:text-[#4E8D29] transition">DTF UV</button>
+            <button type="button" data-quick-term="Termos" class="js-quick-search px-2.5 py-1 rounded-full text-xs font-bold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:border-[#4E8D29] hover:text-[#4E8D29] transition">Termos</button>
+            <button type="button" data-quick-term="Polo" class="js-quick-search px-2.5 py-1 rounded-full text-xs font-bold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:border-[#4E8D29] hover:text-[#4E8D29] transition">Polo</button>
+            <button type="button" data-quick-term="Sellos" class="js-quick-search px-2.5 py-1 rounded-full text-xs font-bold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:border-[#4E8D29] hover:text-[#4E8D29] transition">Sellos</button>
+            <button type="button" data-quick-term="Chalecos" class="js-quick-search px-2.5 py-1 rounded-full text-xs font-bold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:border-[#4E8D29] hover:text-[#4E8D29] transition">Chalecos</button>
+            <button type="button" data-quick-term="Tazas" class="js-quick-search px-2.5 py-1 rounded-full text-xs font-bold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:border-[#4E8D29] hover:text-[#4E8D29] transition">Tazas</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- CATEGORÍAS DESTACADAS (4 Tarjetas con contador de artículos) -->
+      <div class="space-y-4">
+        <div class="flex items-center gap-2.5">
+          <i class="fa-solid fa-award text-[#4E8D29] text-lg"></i>
+          <h2 class="font-extrabold text-sm sm:text-base tracking-wider uppercase text-slate-900 dark:text-white">
+            CATEGORÍAS DESTACADAS
+          </h2>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
+          <!-- 1. GORRAS -->
+          <button type="button" data-category="Gorras"
+                  class="js-category-card category-card cufi-card-interactive group relative aspect-[16/11] sm:aspect-[4/3] w-full rounded-3xl overflow-hidden bg-slate-800 border-2 border-transparent text-left">
+            <img src="https://images.unsplash.com/photo-1588850561407-ed78c282e89b?auto=format&fit=crop&w=800&q=80"
+                 onerror="this.onerror=null; this.src=getCategoryFallback('GORRAS');"
+                 alt="Gorras personalizadas CuFi-Tech"
+                 class="category-card-img w-full h-full object-cover" />
+            <div class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent"></div>
+            <span data-cat-count="Gorras" class="absolute top-3.5 right-3.5 px-2.5 py-1 rounded-full bg-black/60 backdrop-blur-md text-white font-mono text-[11px] font-bold">2</span>
+            <div class="absolute bottom-4 left-4 right-4 flex items-center justify-between">
+              <span class="font-extrabold text-white text-base sm:text-lg tracking-wide uppercase">GORRAS</span>
+              <span class="w-8 h-8 rounded-full bg-white/20 backdrop-blur-md text-white flex items-center justify-center text-xs group-hover:bg-[#4E8D29] transition">
+                <i class="fa-solid fa-filter"></i>
+              </span>
+            </div>
+          </button>
+
+          <!-- 2. PROMOCIONALES -->
+          <button type="button" data-category="Promocionales"
+                  class="js-category-card category-card cufi-card-interactive group relative aspect-[16/11] sm:aspect-[4/3] w-full rounded-3xl overflow-hidden bg-slate-800 border-2 border-transparent text-left">
+            <img src="https://images.unsplash.com/photo-1597484661643-2f5fef640dd1?auto=format&fit=crop&w=800&q=80"
+                 onerror="this.onerror=null; this.src=getCategoryFallback('PROMOCIONALES');"
+                 alt="Artículos promocionales CuFi-Tech"
+                 class="category-card-img w-full h-full object-cover" />
+            <div class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent"></div>
+            <span data-cat-count="Promocionales" class="absolute top-3.5 right-3.5 px-2.5 py-1 rounded-full bg-black/60 backdrop-blur-md text-white font-mono text-[11px] font-bold">2</span>
+            <div class="absolute bottom-4 left-4 right-4 flex items-center justify-between">
+              <span class="font-extrabold text-white text-base sm:text-lg tracking-wide uppercase">PROMOCIONALES</span>
+              <span class="w-8 h-8 rounded-full bg-white/20 backdrop-blur-md text-white flex items-center justify-center text-xs group-hover:bg-[#4E8D29] transition">
+                <i class="fa-solid fa-filter"></i>
+              </span>
+            </div>
+          </button>
+
+          <!-- 3. TERMOS -->
+          <button type="button" data-category="Termos"
+                  class="js-category-card category-card cufi-card-interactive group relative aspect-[16/11] sm:aspect-[4/3] w-full rounded-3xl overflow-hidden bg-slate-800 border-2 border-transparent text-left">
+            <img src="https://images.unsplash.com/photo-1602143407151-7111542de6e8?auto=format&fit=crop&w=800&q=80"
+                 onerror="this.onerror=null; this.src=getCategoryFallback('TERMOS');"
+                 alt="Termos y cilindros personalizados CuFi-Tech"
+                 class="category-card-img w-full h-full object-cover" />
+            <div class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent"></div>
+            <span data-cat-count="Termos" class="absolute top-3.5 right-3.5 px-2.5 py-1 rounded-full bg-black/60 backdrop-blur-md text-white font-mono text-[11px] font-bold">2</span>
+            <div class="absolute bottom-4 left-4 right-4 flex items-center justify-between">
+              <span class="font-extrabold text-white text-base sm:text-lg tracking-wide uppercase">TERMOS</span>
+              <span class="w-8 h-8 rounded-full bg-white/20 backdrop-blur-md text-white flex items-center justify-center text-xs group-hover:bg-[#4E8D29] transition">
+                <i class="fa-solid fa-filter"></i>
+              </span>
+            </div>
+          </button>
+
+          <!-- 4. TEXTILES -->
+          <button type="button" data-category="Textiles"
+                  class="js-category-card category-card cufi-card-interactive group relative aspect-[16/11] sm:aspect-[4/3] w-full rounded-3xl overflow-hidden bg-slate-800 border-2 border-transparent text-left">
+            <img src="https://images.unsplash.com/photo-1581655353564-df123a1eb820?auto=format&fit=crop&w=800&q=80"
+                 onerror="this.onerror=null; this.src=getCategoryFallback('TEXTILES');"
+                 alt="Playeras y textiles personalizados CuFi-Tech"
+                 class="category-card-img w-full h-full object-cover" />
+            <div class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent"></div>
+            <span data-cat-count="Textiles" class="absolute top-3.5 right-3.5 px-2.5 py-1 rounded-full bg-black/60 backdrop-blur-md text-white font-mono text-[11px] font-bold">2</span>
+            <div class="absolute bottom-4 left-4 right-4 flex items-center justify-between">
+              <span class="font-extrabold text-white text-base sm:text-lg tracking-wide uppercase">TEXTILES</span>
+              <span class="w-8 h-8 rounded-full bg-white/20 backdrop-blur-md text-white flex items-center justify-center text-xs group-hover:bg-[#4E8D29] transition">
+                <i class="fa-solid fa-filter"></i>
+              </span>
+            </div>
+          </button>
+        </div>
+      </div>
+
+      <!-- MÁS CATEGORÍAS (4 Tarjetas con contador de artículos) -->
+      <div class="space-y-4">
+        <div class="flex items-center gap-2.5">
+          <i class="fa-solid fa-layer-group text-[#4E8D29] text-lg"></i>
+          <h2 class="font-extrabold text-sm sm:text-base tracking-wider uppercase text-slate-900 dark:text-white">
+            MÁS CATEGORÍAS
+          </h2>
+        </div>
+
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-5">
+          <!-- 5. PAPELERÍA -->
+          <button type="button" data-category="Papelería"
+                  class="js-category-card category-card cufi-card-interactive group relative aspect-[4/3] w-full rounded-3xl overflow-hidden bg-slate-800 border-2 border-transparent text-left">
+            <img src="https://images.unsplash.com/photo-1586075010923-2dd4570fb338?auto=format&fit=crop&w=700&q=80"
+                 onerror="this.onerror=null; this.src=getCategoryFallback('PAPELERÍA');"
+                 alt="Papelería corporativa CuFi-Tech"
+                 class="category-card-img w-full h-full object-cover" />
+            <div class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent"></div>
+            <span data-cat-count="Papelería" class="absolute top-3 right-3 px-2 py-0.5 rounded-full bg-black/60 backdrop-blur-md text-white font-mono text-[11px] font-bold">2</span>
+            <div class="absolute bottom-3.5 left-3.5 right-3.5">
+              <span class="font-extrabold text-white text-xs sm:text-base tracking-wide uppercase">PAPELERÍA</span>
+            </div>
+          </button>
+
+          <!-- 6. SEGURIDAD -->
+          <button type="button" data-category="Seguridad"
+                  class="js-category-card category-card cufi-card-interactive group relative aspect-[4/3] w-full rounded-3xl overflow-hidden bg-slate-800 border-2 border-transparent text-left">
+            <img src="https://images.unsplash.com/photo-1504328345606-18bbc8c9d7d1?auto=format&fit=crop&w=700&q=80"
+                 onerror="this.onerror=null; this.src=getCategoryFallback('SEGURIDAD');"
+                 alt="Equipo de seguridad industrial CuFi-Tech"
+                 class="category-card-img w-full h-full object-cover" />
+            <div class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent"></div>
+            <span data-cat-count="Seguridad" class="absolute top-3 right-3 px-2 py-0.5 rounded-full bg-black/60 backdrop-blur-md text-white font-mono text-[11px] font-bold">2</span>
+            <div class="absolute bottom-3.5 left-3.5 right-3.5">
+              <span class="font-extrabold text-white text-xs sm:text-base tracking-wide uppercase">SEGURIDAD</span>
+            </div>
+          </button>
+
+          <!-- 7. SELLOS -->
+          <button type="button" data-category="Sellos"
+                  class="js-category-card category-card cufi-card-interactive group relative aspect-[4/3] w-full rounded-3xl overflow-hidden bg-slate-800 border-2 border-transparent text-left">
+            <img src="https://images.unsplash.com/photo-1589829085413-56de8ae18c73?auto=format&fit=crop&w=700&q=80"
+                 onerror="this.onerror=null; this.src=getCategoryFallback('SELLOS');"
+                 alt="Sellos autoentintables StampTech"
+                 class="category-card-img w-full h-full object-cover" />
+            <div class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent"></div>
+            <span data-cat-count="Sellos" class="absolute top-3 right-3 px-2 py-0.5 rounded-full bg-black/60 backdrop-blur-md text-white font-mono text-[11px] font-bold">2</span>
+            <div class="absolute bottom-3.5 left-3.5 right-3.5">
+              <span class="font-extrabold text-white text-xs sm:text-base tracking-wide uppercase">SELLOS</span>
+            </div>
+          </button>
+
+          <!-- 8. BORDADOS & DTF -->
+          <button type="button" data-category="Bordados & DTF"
+                  class="js-category-card category-card cufi-card-interactive group relative aspect-[4/3] w-full rounded-3xl overflow-hidden bg-slate-800 border-2 border-transparent text-left">
+            <img src="https://images.unsplash.com/photo-1618220179428-22790b461013?auto=format&fit=crop&w=700&q=80"
+                 onerror="this.onerror=null; this.src=getCategoryFallback('BORDADOS & DTF');"
+                 alt="Bordados y DTF UV CuFi-Tech"
+                 class="category-card-img w-full h-full object-cover" />
+            <div class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent"></div>
+            <span data-cat-count="Bordados & DTF" class="absolute top-3 right-3 px-2 py-0.5 rounded-full bg-black/60 backdrop-blur-md text-white font-mono text-[11px] font-bold">2</span>
+            <div class="absolute bottom-3.5 left-3.5 right-3.5">
+              <span class="font-extrabold text-white text-xs sm:text-base tracking-wide uppercase">BORDADOS & DTF</span>
+            </div>
+          </button>
+        </div>
+      </div>
+
+      <!-- ====================================================================
+           BARRA DE FILTRO POR DIVISIÓN + ORDENAMIENTO + GRID DE 16 PRODUCTOS
+           ==================================================================== -->
+      <div id="product-explorer-box" class="pt-2 space-y-5">
+        
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-4 sm:p-6 shadow-sm space-y-4">
+          
+          <!-- Filtros por División y Ordenamiento -->
+          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="text-xs font-extrabold uppercase text-slate-400 mr-1">División:</span>
+              <button type="button" data-div-filter="all" class="js-division-pill px-3 py-1.5 rounded-xl text-xs font-extrabold bg-[#4E8D29] text-white transition">Todas (16)</button>
+              <button type="button" data-div-filter="CuFi-Tech" class="js-division-pill px-3 py-1.5 rounded-xl text-xs font-extrabold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:border-[#4E8D29] transition">CuFi-Tech</button>
+              <button type="button" data-div-filter="Bordados" class="js-division-pill px-3 py-1.5 rounded-xl text-xs font-extrabold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:border-[#4E8D29] transition">Bordados</button>
+              <button type="button" data-div-filter="Promo Tech" class="js-division-pill px-3 py-1.5 rounded-xl text-xs font-extrabold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:border-[#4E8D29] transition">Promo Tech</button>
+              <button type="button" data-div-filter="Stamp Tech" class="js-division-pill px-3 py-1.5 rounded-xl text-xs font-extrabold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:border-[#4E8D29] transition">Stamp Tech</button>
+            </div>
+
+            <div class="flex items-center gap-2 self-start lg:self-auto">
+              <label for="catalog-sort-select" class="text-xs font-bold text-slate-500 dark:text-slate-400 whitespace-nowrap">Ordenar:</label>
+              <select id="catalog-sort-select"
+                      class="bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-xs font-bold text-slate-800 dark:text-slate-200 focus:outline-none focus:border-[#4E8D29]">
+                <option value="featured">Destacados primero</option>
+                <option value="az">Nombre (A – Z)</option>
+                <option value="za">Nombre (Z – A)</option>
+                <option value="category">Por Categoría</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Estado del filtro activo y botón para abrir Quick-Quote Drawer -->
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-3 border-t border-slate-100 dark:border-slate-800">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-extrabold bg-[#4E8D29]/12 text-[#4E8D29] dark:text-[#78BE20]">
+                <i class="fa-solid fa-filter"></i>
+                <span id="active-filter-label">Mostrando todos los productos (16)</span>
+              </span>
+              <button type="button" id="reset-category-filter-btn" class="hidden text-xs font-bold text-[#E1251B] hover:underline">
+                Limpiar filtros
+              </button>
+            </div>
+
+            <button type="button" id="catalog-open-drawer-btn"
+                    class="btn-cufi px-4 py-2.5 rounded-xl font-bold text-xs inline-flex items-center justify-center gap-2 shrink-0">
+              <i class="fa-brands fa-whatsapp text-sm"></i>
+              <span>Revisar y Cotizar (<span id="top-quote-count">0</span>)</span>
+            </button>
+          </div>
+
+          <!-- Chips de productos seleccionados -->
+          <div id="top-selected-chips" class="flex flex-wrap gap-1.5 pt-2 border-t border-slate-100 dark:border-slate-800">
+            <span class="text-xs text-slate-500 dark:text-slate-400 italic">
+              Toca "Agregar a cotización" en los artículos que te interesen para armar tu lista.
+            </span>
+          </div>
+        </div>
+
+        <!-- Grid de 16 Productos -->
+        <div id="products-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
+          <!-- Renderizado dinámico por JavaScript -->
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Barra Flotante Inferior Persistente dentro del Catálogo -->
+    <div id="catalog-sticky-bar"
+         class="fixed bottom-4 left-4 right-20 sm:left-1/2 sm:right-auto sm:-translate-x-1/2 z-30 bg-slate-900/95 dark:bg-slate-800/95 backdrop-blur-md text-white border border-slate-700 px-4 py-3 rounded-2xl shadow-2xl flex items-center justify-between gap-4 max-w-xl transition-all duration-300">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <span class="w-8 h-8 rounded-xl bg-[#4E8D29] text-white font-mono text-xs font-extrabold flex items-center justify-center shrink-0" id="sticky-bar-count">0</span>
+        <div class="min-w-0">
+          <p class="text-xs font-extrabold truncate">Lista de Cotización CuFi-Tech</p>
+          <p class="text-[11px] text-slate-300 truncate" id="sticky-bar-sub">Selecciona productos para cotizar por WhatsApp</p>
+        </div>
+      </div>
+      <button type="button" id="sticky-bar-open-drawer-btn"
+              class="bg-[#25D366] hover:bg-[#1ebe5d] text-white font-extrabold text-xs px-3.5 py-2.5 rounded-xl flex items-center gap-1.5 shrink-0 transition active:scale-95">
+        <i class="fa-brands fa-whatsapp text-sm"></i>
+        <span>Cotizar</span>
+      </button>
+    </div>
+
+  </section>
+
+  <!-- ========================================================================
+       FOOTER VERDE INSTITUCIONAL (#4E8D29)
+       ======================================================================== -->
+  <footer class="bg-[#4E8D29] text-white pt-12 pb-24 sm:pb-12 px-4 sm:px-6 border-t border-[#3B6E1D]">
+    <div class="max-w-5xl mx-auto text-center space-y-8">
+      
+      <!-- Logo CuFi-Tech en píldora blanca + Tagline -->
+      <div class="space-y-4">
+        <button type="button" data-route="home" data-section="inicio" class="js-nav-action inline-flex items-center bg-white px-4 py-2 rounded-2xl shadow-lg">
+          <svg class="h-8 sm:h-9 w-auto" viewBox="0 0 215 56" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <g transform="translate(6, 4)">
+              <rect x="14" y="18" width="22" height="22" rx="4" transform="rotate(45 25 29)" fill="#78BE20"/>
+              <rect x="14" y="11" width="22" height="22" rx="4" transform="rotate(45 25 22)" fill="#E1251B"/>
+              <rect x="14" y="4" width="22" height="22" rx="4" transform="rotate(45 25 15)" fill="#1A3668"/>
+              <rect x="19" y="9" width="12" height="12" rx="2" transform="rotate(45 25 15)" fill="#FFFFFF"/>
+              <circle cx="25" cy="15" r="2.6" fill="#E1251B"/>
+            </g>
+            <text x="56" y="38" font-family="'Plus Jakarta Sans', sans-serif" font-weight="800" font-size="30" letter-spacing="-0.8">
+              <tspan fill="#1A3668">CuFi-</tspan><tspan fill="#E1251B">Tech</tspan>
+            </text>
+          </svg>
+        </button>
+
+        <p class="text-sm sm:text-base text-white/95 max-w-md mx-auto leading-relaxed font-medium">
+          Productos textiles y promocionales personalizados con alta calidad e innovación.
+        </p>
+      </div>
+
+      <!-- ENLACES RÁPIDOS -->
+      <div class="space-y-3">
+        <h3 class="font-extrabold text-xs tracking-[0.15em] uppercase text-white">
+          ENLACES RÁPIDOS
+        </h3>
+        <ul class="flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-7 text-xs sm:text-sm font-bold tracking-wider uppercase">
+          <li>
+            <button type="button" data-route="home" data-section="inicio" class="js-nav-action inline-flex items-center gap-1.5 hover:text-lime-200 transition">
+              <i class="fa-solid fa-chevron-right text-[10px]"></i>
+              <span>INICIO</span>
+            </button>
+          </li>
+          <li>
+            <button type="button" data-route="catalog" class="js-nav-action inline-flex items-center gap-1.5 hover:text-lime-200 transition">
+              <i class="fa-solid fa-chevron-right text-[10px]"></i>
+              <span>CATÁLOGO</span>
+            </button>
+          </li>
+          <li>
+            <button type="button" data-route="home" data-section="nosotros" class="js-nav-action inline-flex items-center gap-1.5 hover:text-lime-200 transition">
+              <i class="fa-solid fa-chevron-right text-[10px]"></i>
+              <span>NOSOTROS</span>
+            </button>
+          </li>
+          <li>
+            <button type="button" data-route="home" data-section="contacto" class="js-nav-action inline-flex items-center gap-1.5 hover:text-lime-200 transition">
+              <i class="fa-solid fa-chevron-right text-[10px]"></i>
+              <span>CONTACTO</span>
+            </button>
+          </li>
+        </ul>
+      </div>
+
+      <!-- SÍGUENOS + WHATSAPP -->
+      <div class="space-y-4">
+        <h3 class="font-extrabold text-xs tracking-[0.15em] uppercase text-white">
+          SÍGUENOS
+        </h3>
+        <div class="flex items-center justify-center gap-3">
+          <a href="https://www.facebook.com" target="_blank" rel="noopener" aria-label="Facebook CuFi-Tech"
+             class="w-11 h-11 rounded-xl bg-white/15 hover:bg-white hover:text-[#4E8D29] border border-white/20 flex items-center justify-center text-lg transition">
+            <i class="fa-brands fa-facebook-f"></i>
+          </a>
+          <a href="https://www.instagram.com" target="_blank" rel="noopener" aria-label="Instagram CuFi-Tech"
+             class="w-11 h-11 rounded-xl bg-white/15 hover:bg-white hover:text-[#4E8D29] border border-white/20 flex items-center justify-center text-lg transition">
+            <i class="fa-brands fa-instagram"></i>
+          </a>
+          <a href="https://www.tiktok.com" target="_blank" rel="noopener" aria-label="TikTok CuFi-Tech"
+             class="w-11 h-11 rounded-xl bg-white/15 hover:bg-white hover:text-[#4E8D29] border border-white/20 flex items-center justify-center text-lg transition">
+            <i class="fa-brands fa-tiktok"></i>
+          </a>
+        </div>
+
+        <div>
+          <a href="https://wa.me/524491035811" target="_blank" rel="noopener"
+             class="inline-flex items-center gap-2 font-bold text-sm sm:text-base hover:text-lime-200 transition">
+            <i class="fa-brands fa-whatsapp text-lg"></i>
+            <span>WhatsApp: 449-103-5811</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- Copyright Inferior -->
+      <div class="pt-6 border-t border-white/20 text-xs text-white/90 space-y-1">
+        <p class="font-extrabold tracking-wider">© 2026 CUFITECH</p>
+        <p class="tracking-widest uppercase text-[11px] text-white/80">AGUASCALIENTES, MÉXICO</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ========================================================================
+       BOTÓN FLOTANTE WHATSAPP (#25D366) CON PULSO Y BURBUJA
+       ======================================================================== -->
+  <div class="fixed bottom-5 right-5 z-40 wa-floating-wrapper flex items-center gap-2.5 max-w-[calc(100vw-2rem)]">
+    <div id="wa-auto-bubble"
+         class="wa-auto-bubble relative bg-white dark:bg-slate-800 text-slate-900 dark:text-white border border-slate-200 dark:border-slate-700 pl-3.5 pr-2 py-2 rounded-2xl shadow-2xl flex items-center gap-2">
+      <button type="button" id="wa-bubble-open-drawer" class="text-xs font-extrabold whitespace-nowrap hover:text-[#4E8D29] transition">
+        ¿Cotizamos tu pedido?
+      </button>
+      <button type="button" id="wa-bubble-close-btn" aria-label="Cerrar mensaje"
+              class="w-6 h-6 rounded-full hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-400 hover:text-slate-700 dark:hover:text-white flex items-center justify-center text-xs font-bold transition">
+        ×
+      </button>
+    </div>
+
+    <a href="https://wa.me/524491035811?text=Hola%20CuFi-Tech%2C%20me%20gustar%C3%ADa%20solicitar%20una%20cotizaci%C3%B3n."
+       target="_blank" rel="noopener" aria-label="Chat por WhatsApp CuFi-Tech"
+       class="relative w-14 h-14 rounded-full flex items-center justify-center text-white text-3xl shadow-2xl transition-transform hover:scale-110 shrink-0"
+       style="background-color: #25D366;">
+      <span class="wa-ring-1 absolute inset-0 rounded-full pointer-events-none" style="background-color: #25D366;"></span>
+      <span class="wa-ring-2 absolute inset-0 rounded-full pointer-events-none" style="background-color: #25D366;"></span>
+      <i class="fa-brands fa-whatsapp relative z-10"></i>
+    </a>
+  </div>
+
+  <!-- ========================================================================
+       MODAL 1: LIGHTBOX DE GALERÍA CON ANIMACIÓN DE ESCALA Y DESENFOQUE
+       ======================================================================== -->
+  <div id="gallery-lightbox-modal" class="cufi-modal-backdrop fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-4" aria-hidden="true">
+    <div class="cufi-modal-panel bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-3xl max-w-2xl w-full overflow-hidden shadow-2xl">
+      <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3">
+        <h3 id="lightbox-title" class="font-extrabold text-sm sm:text-base text-slate-900 dark:text-white truncate"></h3>
+        <button type="button" id="lightbox-close-btn" aria-label="Cerrar vista ampliada"
+                class="w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-700 dark:text-slate-200 hover:bg-slate-200 transition">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div class="bg-slate-950 aspect-[16/10] w-full overflow-hidden">
+        <img id="lightbox-img" src="" alt="Vista ampliada galería CuFi-Tech" class="w-full h-full object-cover" />
+      </div>
+      <div class="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <p id="lightbox-desc" class="text-xs sm:text-sm text-slate-600 dark:text-slate-300"></p>
+        <button type="button" id="lightbox-quote-link" class="btn-cufi px-4 py-2.5 rounded-xl font-bold text-xs text-center shrink-0">
+          Cotizar similar
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       MODAL 2: VISTA RÁPIDA DE PRODUCTO (QUICK-VIEW MODAL EN CATÁLOGO)
+       ======================================================================== -->
+  <div id="product-quickview-modal" class="cufi-modal-backdrop fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4" aria-hidden="true">
+    <div class="cufi-modal-panel bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-3xl max-w-xl w-full overflow-hidden shadow-2xl">
+      <div class="relative aspect-[16/9] w-full bg-slate-900 overflow-hidden">
+        <img id="qv-img" src="" alt="Detalle de producto" class="w-full h-full object-cover" />
+        <button type="button" id="qv-close-btn" aria-label="Cerrar detalles"
+                class="absolute top-3.5 right-3.5 w-10 h-10 rounded-xl bg-slate-950/75 text-white backdrop-blur-md flex items-center justify-center hover:bg-slate-950 transition">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+        <div class="absolute bottom-3.5 left-4 flex items-center gap-2">
+          <span id="qv-category-badge" class="px-3 py-1 rounded-full text-xs font-extrabold uppercase bg-[#4E8D29] text-white shadow"></span>
+          <span id="qv-division-badge" class="px-3 py-1 rounded-full text-xs font-extrabold bg-slate-950/80 text-white backdrop-blur-md"></span>
+        </div>
+      </div>
+
+      <div class="p-6 space-y-4">
+        <div>
+          <h3 id="qv-title" class="font-extrabold text-xl text-slate-900 dark:text-white"></h3>
+          <p id="qv-desc" class="text-sm text-slate-600 dark:text-slate-300 mt-1.5 leading-relaxed"></p>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3 p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-700 text-xs">
+          <div>
+            <span class="text-slate-400 font-bold block">Técnica recomendada</span>
+            <span id="qv-technique" class="font-extrabold text-slate-900 dark:text-white mt-0.5 block"></span>
+          </div>
+          <div>
+            <span class="text-slate-400 font-bold block">Pedido mínimo sugerido</span>
+            <span id="qv-min-lot" class="font-mono font-extrabold text-[#4E8D29] dark:text-[#78BE20] mt-0.5 block"></span>
+          </div>
+        </div>
+
+        <div class="flex flex-col sm:flex-row gap-2.5 pt-1">
+          <button type="button" id="qv-toggle-quote-btn" class="btn-cufi flex-1 py-3.5 px-4 rounded-2xl font-extrabold text-xs sm:text-sm flex items-center justify-center gap-2">
+            <i class="fa-solid fa-plus"></i>
+            <span>Agregar a cotización</span>
+          </button>
+          <button type="button" id="qv-direct-wa-btn" class="py-3.5 px-4 rounded-2xl bg-[#25D366] hover:bg-[#1ebe5d] text-white font-extrabold text-xs sm:text-sm flex items-center justify-center gap-2 transition">
+            <i class="fa-brands fa-whatsapp text-base"></i>
+            <span>Cotizar ahora</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       PANEL DESLIZABLE LATERAL DE COTIZACIÓN RÁPIDA (QUICK-QUOTE DRAWER)
+       ======================================================================== -->
+  <div id="quick-quote-drawer" class="fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm flex justify-end" aria-hidden="true">
+    <div id="quick-quote-drawer-panel" class="w-full max-w-md bg-white dark:bg-slate-900 h-full shadow-2xl border-l border-slate-200 dark:border-slate-800 flex flex-col justify-between overflow-y-auto">
+      
+      <div class="p-5 sm:p-6 space-y-5">
+        <div class="flex items-center justify-between gap-3 pb-4 border-b border-slate-200 dark:border-slate-800">
+          <div>
+            <span class="font-mono text-[11px] font-bold uppercase text-[#4E8D29] dark:text-[#78BE20]">WhatsApp Directo • 449-103-5811</span>
+            <h3 class="font-extrabold text-lg text-slate-900 dark:text-white">Cotización Rápida</h3>
+          </div>
+          <button type="button" id="close-quote-drawer-btn" aria-label="Cerrar panel de cotización"
+                  class="w-10 h-10 rounded-xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-700 dark:text-slate-200 hover:bg-slate-200 transition">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+
+        <!-- Productos Seleccionados -->
+        <div class="space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold text-slate-700 dark:text-slate-200">
+              Artículos seleccionados (<span id="drawer-quote-count" class="font-mono text-[#4E8D29]">0</span>)
+            </span>
+            <button type="button" id="drawer-clear-all-btn" class="text-[11px] font-bold text-[#E1251B] hover:underline">
+              Vaciar lista
+            </button>
+          </div>
+          <div id="drawer-selected-list" class="max-h-40 overflow-y-auto space-y-1.5 p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-700">
+            <p class="text-xs text-slate-500 dark:text-slate-400">Aún no agregas productos del catálogo.</p>
+          </div>
+        </div>
+
+        <!-- Campos Sincronizados con el Cotizador Principal -->
+        <div class="space-y-3">
+          <div>
+            <label for="drawer-name" class="block text-[11px] font-bold text-slate-500 dark:text-slate-400 mb-1">Tu Nombre o Empresa *</label>
+            <input type="text" id="drawer-name" placeholder="Ej. Carlos Mendoza / Corporativo"
+                   class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-[#4E8D29]" />
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label for="drawer-quantity" class="block text-[11px] font-bold text-slate-500 dark:text-slate-400 mb-1">Cantidad</label>
+              <select id="drawer-quantity" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-2.5 py-2.5 text-xs font-semibold focus:outline-none focus:border-[#4E8D29]">
+                <option value="1 – 11 piezas / metros">1 – 11 piezas / m</option>
+                <option value="12 – 29 piezas (Lote PyME)" selected>12 – 29 piezas</option>
+                <option value="30 – 99 piezas (Empresarial)">30 – 99 piezas</option>
+                <option value="100+ piezas (Mayoreo)">100+ piezas</option>
+              </select>
+            </div>
+            <div>
+              <label for="drawer-logo" class="block text-[11px] font-bold text-slate-500 dark:text-slate-400 mb-1">Logotipo</label>
+              <select id="drawer-logo" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-2.5 py-2.5 text-xs font-semibold focus:outline-none focus:border-[#4E8D29]">
+                <option value="Ya tengo mi logotipo listo">Listo</option>
+                <option value="Necesito ponchado / digitalización">Ponchado</option>
+                <option value="Requiero apoyo con el diseño">Diseño</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label for="drawer-notes" class="block text-[11px] font-bold text-slate-500 dark:text-slate-400 mb-1">Notas o colores requeridos</label>
+            <textarea id="drawer-notes" rows="2" placeholder="Ej. Colores azul marino y blanco, entrega esta semana..."
+                      class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 py-2 text-xs focus:outline-none focus:border-[#4E8D29]"></textarea>
+          </div>
+        </div>
+
+        <!-- Vista Previa Miniatura del Mensaje WhatsApp -->
+        <div class="rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800">
+          <div class="bg-[#075E54] text-white px-3 py-2 text-[11px] font-bold flex items-center justify-between">
+            <span>Vista previa del mensaje</span>
+            <button type="button" id="drawer-copy-btn" class="font-mono text-[10px] px-2 py-0.5 rounded bg-black/25 hover:bg-black/40">Copiar</button>
+          </div>
+          <div class="wa-preview-canvas p-3">
+            <div class="wa-preview-bubble p-3 rounded-xl text-[11px] leading-relaxed whitespace-pre-line font-medium" id="drawer-wa-preview"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="p-5 border-t border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/90 space-y-2">
+        <button type="button" id="drawer-send-wa-btn"
+                class="w-full bg-[#25D366] hover:bg-[#1ebe5d] text-white font-extrabold py-3.5 px-5 rounded-2xl shadow-lg flex items-center justify-center gap-2 text-sm transition active:scale-95">
+          <i class="fa-brands fa-whatsapp text-xl"></i>
+          <span>Enviar Pedido a WhatsApp</span>
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       TOAST NOTIFICATION
+       ======================================================================== -->
+  <div id="toast-notification"
+       class="fixed top-20 right-4 z-[60] transform translate-x-[160%] transition-transform duration-300 bg-slate-900 text-white border border-slate-700 px-4 py-3 rounded-2xl shadow-2xl flex items-center gap-2.5 text-xs sm:text-sm font-bold max-w-[calc(100vw-2rem)]">
+    <span class="w-6 h-6 rounded-full bg-[#4E8D29]/30 text-[#78BE20] flex items-center justify-center shrink-0">
+      <i class="fa-solid fa-check"></i>
+    </span>
+    <span id="toast-message">Listo</span>
+  </div>
+
+  <!-- ========================================================================
+       JAVASCRIPT INTERACTIVO (DOBLE VISTA SPA, ANIMACIONES 60FPS, CATÁLOGO 16 PROD)
+       ======================================================================== -->
+  <script>
+    const WHATSAPP_NUMBER = "4491035811";
+
+    // Los 6 Slides del Carrusel de Promociones
+    const PROMO_SLIDES = [
+      {
+        id: "promo-1",
+        title: "Impresión DTF UV para Rígidos (40 cm • $450.00/m)",
+        qty: "1 – 11 piezas / metros",
+        renderHtml: () => `
+          <div class="relative bg-gradient-to-br from-[#0f1c5c] via-[#1d2f8f] to-[#0284c7] text-white p-5 sm:p-8 rounded-2xl overflow-hidden min-h-[340px] sm:min-h-[370px] flex flex-col justify-between">
+            <div class="absolute -right-10 -top-10 w-44 h-44 rounded-full bg-cyan-400/20 blur-xl pointer-events-none"></div>
+            <div class="absolute left-1/3 bottom-0 w-52 h-52 rounded-full bg-purple-500/20 blur-2xl pointer-events-none"></div>
+
+            <div class="relative z-10 pr-16">
+              <span class="inline-block px-3 py-1 rounded-lg bg-amber-400 text-slate-950 font-extrabold text-xs uppercase tracking-wider shadow">
+                IMPRESIÓN
+              </span>
+              <div class="mt-2 flex flex-wrap items-baseline gap-2">
+                <span class="font-extrabold text-4xl sm:text-5xl tracking-tight text-transparent bg-clip-text bg-gradient-to-b from-amber-300 to-orange-500 drop-shadow">
+                  DTF
+                </span>
+                <span class="font-extrabold text-4xl sm:text-5xl tracking-tight text-cyan-300 drop-shadow">
+                  UV
+                </span>
+              </div>
+              <p class="font-extrabold italic text-sm sm:text-base tracking-wider uppercase text-white/95 mt-0.5">
+                PARA RÍGIDOS
+              </p>
+            </div>
+
+            <div class="relative z-10 grid grid-cols-1 sm:grid-cols-12 gap-4 items-center my-4">
+              <div class="sm:col-span-6 space-y-2">
+                <span class="inline-block px-2.5 py-0.5 rounded bg-red-600 text-white font-extrabold text-[10px] uppercase">
+                  AHORA DE
+                </span>
+                <div class="inline-block px-3.5 py-1.5 rounded-xl bg-amber-400 text-slate-950 font-extrabold text-2xl sm:text-3xl shadow-md">
+                  40 CM
+                </div>
+                <ul class="text-[11px] sm:text-xs font-bold space-y-1 text-sky-100 pt-1">
+                  <li>• SIN LÍMITE DE COLOR</li>
+                  <li>• ALTA DEFINICIÓN</li>
+                  <li>• IMPRESIÓN SIN FONDO</li>
+                  <li>• PÉGALO COMO STICKER • NO SE PLANCHA</li>
+                  <li>• RESISTENTE AL AGUA</li>
+                  <li>• ADHERIBLE A TODO MATERIAL RÍGIDO</li>
+                </ul>
+              </div>
+
+              <div class="sm:col-span-6 bg-slate-950/45 backdrop-blur-md border border-white/15 rounded-2xl p-4 text-center space-y-2">
+                <p class="text-[11px] font-bold uppercase tracking-wider text-cyan-300">Acabado barnizado en alto relieve 3D</p>
+                <div class="flex items-baseline justify-center gap-1">
+                  <span class="font-extrabold text-3xl sm:text-4xl text-amber-400">$450.00</span>
+                  <span class="font-extrabold text-xs uppercase text-white">METRO</span>
+                </div>
+                <p class="text-[10px] font-extrabold bg-amber-400/20 text-amber-200 px-2.5 py-1 rounded-lg">
+                  PRECIO ESPECIAL DE MAQUILA A PARTIR DE 5 METROS
+                </p>
+                <p class="font-mono text-xs font-bold text-white pt-1">
+                  <i class="fa-brands fa-whatsapp text-[#25D366] mr-1"></i> (+52) 449-103-5811
+                </p>
+              </div>
+            </div>
+          </div>
+        `
+      },
+      {
+        id: "promo-2",
+        title: "Ponchado Gratis en Bordados (+24 Prendas)",
+        qty: "30 – 99 piezas (Empresarial)",
+        renderHtml: () => `
+          <div class="relative bg-gradient-to-br from-[#1A3668] via-[#1e40af] to-[#0f172a] text-white p-6 sm:p-9 rounded-2xl overflow-hidden min-h-[340px] sm:min-h-[370px] flex flex-col justify-between">
+            <div class="pr-16 space-y-2">
+              <span class="inline-block px-3 py-1 rounded-lg bg-[#E1251B] text-white font-extrabold text-xs uppercase tracking-wider">
+                BORDADOS CUFI-TECH
+              </span>
+              <h3 class="font-extrabold text-2xl sm:text-4xl leading-tight">
+                PONCHADO GRATIS EN PEDIDOS +24 PRENDAS
+              </h3>
+              <p class="text-xs sm:text-sm text-sky-100 max-w-lg">
+                Digitalizamos tu logotipo sin costo al solicitar 24 o más playeras tipo polo, camisas industriales, gorras o chamarras bordadas.
+              </p>
+            </div>
+            <div class="grid grid-cols-3 gap-2.5 pt-4">
+              <div class="bg-white/10 backdrop-blur-sm rounded-xl p-3 border border-white/15">
+                <p class="font-extrabold text-sm sm:text-base text-amber-300">Alta Puntada</p>
+                <p class="text-[11px] text-white/80">Hilos resistentes al lavado</p>
+              </div>
+              <div class="bg-white/10 backdrop-blur-sm rounded-xl p-3 border border-white/15">
+                <p class="font-extrabold text-sm sm:text-base text-cyan-300">Relieve 3D</p>
+                <p class="text-[11px] text-white/80">Disponible en gorras y parches</p>
+              </div>
+              <div class="bg-white/10 backdrop-blur-sm rounded-xl p-3 border border-white/15">
+                <p class="font-extrabold text-sm sm:text-base text-emerald-300">Muestra Previa</p>
+                <p class="text-[11px] text-white/80">Aprobación antes de lote</p>
+              </div>
+            </div>
+          </div>
+        `
+      },
+      {
+        id: "promo-3",
+        title: "Kits Corporativos PromoTech (Termos + Libretas + Plumas)",
+        qty: "30 – 99 piezas (Empresarial)",
+        renderHtml: () => `
+          <div class="relative bg-gradient-to-br from-[#064e3b] via-[#4E8D29] to-[#1A3668] text-white p-6 sm:p-9 rounded-2xl overflow-hidden min-h-[340px] sm:min-h-[370px] flex flex-col justify-between">
+            <div class="pr-16 space-y-2">
+              <span class="inline-block px-3 py-1 rounded-lg bg-white text-[#1A3668] font-extrabold text-xs uppercase tracking-wider">
+                PROMOTECH CORPORATIVO
+              </span>
+              <h3 class="font-extrabold text-2xl sm:text-4xl leading-tight">
+                PAQUETES EMPRESARIALES CON TU MARCA
+              </h3>
+              <p class="text-xs sm:text-sm text-emerald-50 max-w-lg">
+                Arma tu kit de bienvenida o regalo de fin de año combinando termos térmicos, libretas ejecutivas, bolígrafos y bolsas ecológicas.
+              </p>
+            </div>
+            <div class="flex flex-wrap gap-2 pt-4">
+              <span class="px-3 py-1.5 rounded-xl bg-black/25 text-xs font-bold">✓ Grabado Láser</span>
+              <span class="px-3 py-1.5 rounded-xl bg-black/25 text-xs font-bold">✓ Impresión DTF UV</span>
+              <span class="px-3 py-1.5 rounded-xl bg-black/25 text-xs font-bold">✓ Serigrafía</span>
+              <span class="px-3 py-1.5 rounded-xl bg-black/25 text-xs font-bold">✓ Precios de Mayoreo</span>
+            </div>
+          </div>
+        `
+      },
+      {
+        id: "promo-4",
+        title: "Sellos Autoentintables StampTech al Momento",
+        qty: "1 – 11 piezas / metros",
+        renderHtml: () => `
+          <div class="relative bg-gradient-to-br from-slate-900 via-[#1e293b] to-[#0f172a] text-white p-6 sm:p-9 rounded-2xl overflow-hidden min-h-[340px] sm:min-h-[370px] flex flex-col justify-between">
+            <div class="pr-16 space-y-2">
+              <div class="flex items-center gap-1.5">
+                <span class="px-2 py-0.5 rounded bg-[#00AEEF] text-white font-extrabold text-[11px]">T</span>
+                <span class="px-2 py-0.5 rounded bg-[#EC008C] text-white font-extrabold text-[11px]">E</span>
+                <span class="px-2 py-0.5 rounded bg-[#FFD100] text-slate-950 font-extrabold text-[11px]">C</span>
+                <span class="px-2 py-0.5 rounded bg-slate-700 text-white font-extrabold text-[11px]">H</span>
+                <span class="ml-1 text-xs font-extrabold uppercase tracking-wider text-cyan-300">STAMP TECH</span>
+              </div>
+              <h3 class="font-extrabold text-2xl sm:text-4xl leading-tight">
+                SELLOS AUTOENTINTABLES Y FECHADORES AL MOMENTO
+              </h3>
+              <p class="text-xs sm:text-sm text-slate-300 max-w-lg">
+                Sellos rectangulares, redondos, fechadores, foliadores y sellos de bolsillo para oficinas, médicos, escuelas y comercios.
+              </p>
+            </div>
+            <div class="bg-white/10 border border-white/15 rounded-2xl p-4 flex items-center justify-between gap-3">
+              <div>
+                <p class="font-extrabold text-sm text-amber-300">Entrega Express en Plaza Fundición</p>
+                <p class="text-xs text-slate-300">Repuestos de almohadilla y tintas disponibles</p>
+              </div>
+              <i class="fa-solid fa-stamp text-2xl text-cyan-400"></i>
+            </div>
+          </div>
+        `
+      },
+      {
+        id: "promo-5",
+        title: "Gorras Personalizadas (Trucker, Gabardina y Bordado 3D)",
+        qty: "12 – 29 piezas (Lote PyME)",
+        renderHtml: () => `
+          <div class="relative bg-gradient-to-br from-[#7f1d1d] via-[#E1251B] to-[#1A3668] text-white p-6 sm:p-9 rounded-2xl overflow-hidden min-h-[340px] sm:min-h-[370px] flex flex-col justify-between">
+            <div class="pr-16 space-y-2">
+              <span class="inline-block px-3 py-1 rounded-lg bg-white text-[#E1251B] font-extrabold text-xs uppercase tracking-wider">
+                GORRAS PERSONALIZADAS
+              </span>
+              <h3 class="font-extrabold text-2xl sm:text-4xl leading-tight">
+                GORRAS TRUCKER Y GABARDINA CON TU LOGOTIPO
+              </h3>
+              <p class="text-xs sm:text-sm text-rose-100 max-w-lg">
+                Gran variedad de colores y modelos listos para bordado plano, bordado 3D en alto relieve o parche personalizado.
+              </p>
+            </div>
+            <div class="flex flex-wrap gap-2 pt-4">
+              <span class="px-3 py-1.5 rounded-xl bg-black/25 text-xs font-bold">✓ Bordado 3D</span>
+              <span class="px-3 py-1.5 rounded-xl bg-black/25 text-xs font-bold">✓ Parches Bordados</span>
+              <span class="px-3 py-1.5 rounded-xl bg-black/25 text-xs font-bold">✓ Vinil Textil</span>
+            </div>
+          </div>
+        `
+      },
+      {
+        id: "promo-6",
+        title: "Uniformes y Seguridad Industrial para Empresas",
+        qty: "30 – 99 piezas (Empresarial)",
+        renderHtml: () => `
+          <div class="relative bg-gradient-to-br from-[#3B6E1D] via-[#4E8D29] to-slate-900 text-white p-6 sm:p-9 rounded-2xl overflow-hidden min-h-[340px] sm:min-h-[370px] flex flex-col justify-between">
+            <div class="pr-16 space-y-2">
+              <span class="inline-block px-3 py-1 rounded-lg bg-amber-400 text-slate-950 font-extrabold text-xs uppercase tracking-wider">
+                UNIFORMES & SEGURIDAD
+              </span>
+              <h3 class="font-extrabold text-2xl sm:text-4xl leading-tight">
+                EQUIPA A TODO TU PERSONAL CON CALIDAD INDUSTRIAL
+              </h3>
+              <p class="text-xs sm:text-sm text-lime-50 max-w-lg">
+                Playeras tipo polo, camisas de trabajo, chalecos reflejantes, calzado y equipo de seguridad industrial personalizado.
+              </p>
+            </div>
+            <div class="flex flex-wrap gap-2 pt-4">
+              <span class="px-3 py-1.5 rounded-xl bg-black/25 text-xs font-bold">✓ Tallas Caballero y Dama</span>
+              <span class="px-3 py-1.5 rounded-xl bg-black/25 text-xs font-bold">✓ Alta Durabilidad</span>
+              <span class="px-3 py-1.5 rounded-xl bg-black/25 text-xs font-bold">✓ Atención B2B</span>
+            </div>
+          </div>
+        `
+      }
+    ];
+
+    // Catálogo Completo de 16 Productos Reales (2 por cada una de las 8 categorías)
+    const CATALOG_PRODUCTS = [
+      {
+        id: "prod-1",
+        name: "Gorra Trucker Malla Personalizada",
+        category: "Gorras",
+        division: "CuFi-Tech",
+        technique: "Bordado 3D / Parche sublimado",
+        minLot: "Desde 12 piezas",
+        desc: "Broche ajustable, frente esponjado de alta densidad ideal para bordado 3D o parche.",
+        img: "https://images.unsplash.com/photo-1588850561407-ed78c282e89b?auto=format&fit=crop&w=700&q=80"
+      },
+      {
+        id: "prod-2",
+        name: "Gorra Gabardina Premium 6 Gajos",
+        category: "Gorras",
+        division: "Bordados",
+        technique: "Bordado computarizado plano",
+        minLot: "Desde 12 piezas",
+        desc: "100% algodón peinado con hebilla metálica y bordado frontal y lateral de alta puntada.",
+        img: "https://images.unsplash.com/photo-1521369909029-2afed882baee?auto=format&fit=crop&w=700&q=80"
+      },
+      {
+        id: "prod-3",
+        name: "Kit Promocional Bolsa + Libreta + Pluma",
+        category: "Promocionales",
+        division: "Promo Tech",
+        technique: "Serigrafía / DTF UV",
+        minLot: "Desde 25 kits",
+        desc: "Paquete corporativo impreso con tu logotipo para congresos, ferias y bienvenida de clientes.",
+        img: "https://images.unsplash.com/photo-1597484661643-2f5fef640dd1?auto=format&fit=crop&w=700&q=80"
+      },
+      {
+        id: "prod-4",
+        name: "Tazas Cerámicas y Bolígrafos Publicitarios",
+        category: "Promocionales",
+        division: "Promo Tech",
+        technique: "Sublimación / Tampografía",
+        minLot: "Desde 12 piezas",
+        desc: "Personalización resistente en tazas blancas, mágicas y plumas ejecutivas con tu marca.",
+        img: "https://images.unsplash.com/photo-1514228742587-6b1558fcca3d?auto=format&fit=crop&w=700&q=80"
+      },
+      {
+        id: "prod-5",
+        name: "Termo Térmico Acero Inoxidable con Asa",
+        category: "Termos",
+        division: "Promo Tech",
+        technique: "Grabado Láser / Sticker DTF UV",
+        minLot: "Desde 12 piezas",
+        desc: "Doble pared térmica que conserva bebidas frías o calientes con acabado duradero.",
+        img: "https://images.unsplash.com/photo-1602143407151-7111542de6e8?auto=format&fit=crop&w=700&q=80"
+      },
+      {
+        id: "prod-6",
+        name: "Cilindros Deportivos y Termos Ejecutivos",
+        category: "Termos",
+        division: "Promo Tech",
+        technique: "DTF UV 40 cm / Serigrafía",
+        minLot: "Desde 20 piezas",
+        desc: "Amplia gama de colores y capacidades de 500 ml a 1 litro para regalos empresariales.",
+        img: "https://images.unsplash.com/photo-1570831739435-6601aa3fa4fb?auto=format&fit=crop&w=700&q=80"
+      },
+      {
+        id: "prod-7",
+        name: "Playera Tipo Polo Empresarial Piqué",
+        category: "Textiles",
+        division: "CuFi-Tech",
+        technique: "Bordado pecho / manga",
+        minLot: "Desde 12 piezas",
+        desc: "Tela piqué peinada de alta resistencia al lavado industrial con logotipo bordado.",
+        img: "https://images.unsplash.com/photo-1581655353564-df123a1eb820?auto=format&fit=crop&w=700&q=80"
+      },
+      {
+        id: "prod-8",
+        name: "Camisa Industrial y Ejecutiva Bordada",
+        category: "Textiles",
+        division: "CuFi-Tech",
+        technique: "Bordado computarizado",
+        minLot: "Desde 12 piezas",
+        desc: "Corte caballero y dama en gabardina o oxford para equipos de planta, ventas y oficina.",
+        img: "https://images.unsplash.com/photo-1596755094514-f87e34085b2c?auto=format&fit=crop&w=700&q=80"
+      },
+      {
+        id: "prod-9",
+        name: "Papelería Corporativa y Tarjetas",
+        category: "Papelería",
+        division: "Stamp Tech",
+        technique: "Impresión Offset / Digital HD",
+        minLot: "Desde 100 piezas",
+        desc: "Folders con solapa, hojas membretadas, tarjetas de presentación con barniz UV y notas.",
+        img: "https://images.unsplash.com/photo-1586075010923-2dd4570fb338?auto=format&fit=crop&w=700&q=80"
+      },
+      {
+        id: "prod-10",
+        name: "Etiquetas Adhesivas y Empaque Personalizado",
+        category: "Papelería",
+        division: "Stamp Tech",
+        technique: "Suaje digital / DTF UV",
+        minLot: "Desde 1 metro / 100 pzas",
+        desc: "Stickers troquelados resistentes a humedad para frascos, cajas y productos comerciales.",
+        img: "https://images.unsplash.com/photo-1607082348824-0a96f2a4b9da?auto=format&fit=crop&w=700&q=80"
+      },
+      {
+        id: "prod-11",
+        name: "Chalecos Reflejantes y Brigadista",
+        category: "Seguridad",
+        division: "CuFi-Tech",
+        technique: "Bordado / Vinil reflejante",
+        minLot: "Desde 10 piezas",
+        desc: "Chalecos de alta visibilidad con cintas reflejantes normadas y logotipo empresarial.",
+        img: "https://images.unsplash.com/photo-1504328345606-18bbc8c9d7d1?auto=format&fit=crop&w=700&q=80"
+      },
+      {
+        id: "prod-12",
+        name: "Equipo de Protección Personal (EPP)",
+        category: "Seguridad",
+        division: "CuFi-Tech",
+        technique: "Calcomanía DTF UV / Marcaje",
+        minLot: "Desde 6 piezas",
+        desc: "Cascos de seguridad, lentes, guantes y calzado industrial para cumplimiento en planta.",
+        img: "https://images.unsplash.com/photo-1581092921461-eab62e97a780?auto=format&fit=crop&w=700&q=80"
+      },
+      {
+        id: "prod-13",
+        name: "Sellos Autoentintables StampTech",
+        category: "Sellos",
+        division: "Stamp Tech",
+        technique: "Grabado láser de polímero",
+        minLot: "Desde 1 pieza (Al momento)",
+        desc: "Fabricación rápida de sellos rectangulares y redondos para oficina, médicos y despachos.",
+        img: "https://images.unsplash.com/photo-1589829085413-56de8ae18c73?auto=format&fit=crop&w=700&q=80"
+      },
+      {
+        id: "prod-14",
+        name: "Sellos Fechadores, Foliadores y de Bolsillo",
+        category: "Sellos",
+        division: "Stamp Tech",
+        technique: "Grabado de alta precisión",
+        minLot: "Desde 1 pieza",
+        desc: "Sellos de uso rudo para almacén, recepción de documentos y repuestos de tinta.",
+        img: "https://images.unsplash.com/photo-1450101499163-c8848c66ca85?auto=format&fit=crop&w=700&q=80"
+      },
+      {
+        id: "prod-15",
+        name: "Impresión DTF UV 40 cm por Metro",
+        category: "Bordados & DTF",
+        division: "Stamp Tech",
+        technique: "Impresión UV con barniz 3D",
+        minLot: "Desde 1 metro ($450/m)",
+        desc: "Stickers UV sin fondo en alto relieve para termos, vidrio, acrílico, madera y metal.",
+        img: "https://images.unsplash.com/photo-1618220179428-22790b461013?auto=format&fit=crop&w=700&q=80"
+      },
+      {
+        id: "prod-16",
+        name: "Servicio de Bordado y Ponchado Industrial",
+        category: "Bordados & DTF",
+        division: "Bordados",
+        technique: "Bordado multi-cabeza HD",
+        minLot: "Ponchado gratis +24 pzas",
+        desc: "Maquila de bordado sobre prendas del cliente o de catálogo, parches bordados y apliques.",
+        img: "https://images.unsplash.com/photo-1528698827591-e19ccd7bc23d?auto=format&fit=crop&w=700&q=80"
+      }
+    ];
+
+    const STATE = {
+      activeView: "home",
+      currentSlide: 0,
+      selectedCategory: "all",
+      selectedDivision: "all",
+      sortBy: "featured",
+      searchQuery: "",
+      selectedProductIds: new Set(),
+      appliedPromo: "",
+      quickViewProductId: null
+    };
+
+    function getCategoryFallback(label) {
+      return `https://placehold.co/800x600/4E8D29/ffffff?text=${encodeURIComponent(label || "CUFITECH")}`;
+    }
+
+    function normalizeText(str) {
+      return (str || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim();
+    }
+
+    function showToast(text) {
+      const toast = document.getElementById("toast-notification");
+      document.getElementById("toast-message").textContent = text;
+      toast.classList.remove("translate-x-[160%]");
+      clearTimeout(window.__cufiToastTimer);
+      window.__cufiToastTimer = setTimeout(() => {
+        toast.classList.add("translate-x-[160%]");
+      }, 3000);
+    }
+
+    function copyTextSafe(text) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.left = "-9999px";
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      try {
+        document.execCommand("copy");
+        showToast("Cotización copiada al portapapeles");
+      } catch (err) {
+        if (navigator.clipboard) {
+          navigator.clipboard.writeText(text).then(() => showToast("Cotización copiada"));
+        }
+      }
+      document.body.removeChild(ta);
+    }
+
+    /**
+     * NAVEGACIÓN SPA FLUIDA ENTRE LANDING PAGE (#view-home) Y CATÁLOGO DEDICADO (#view-catalog)
+     */
+    function switchView(targetView, scrollToSectionId = null) {
+      const homeEl = document.getElementById("view-home");
+      const catalogEl = document.getElementById("view-catalog");
+
+      const updateNavIndicators = (activeKey) => {
+        document.querySelectorAll(".js-desktop-nav").forEach(btn => {
+          const isMatch = btn.getAttribute("data-nav-id") === activeKey;
+          btn.className = isMatch
+            ? "js-nav-action js-desktop-nav px-4 py-2 rounded-xl bg-white text-[#4E8D29] shadow-sm transition-all duration-300 flex items-center gap-1.5"
+            : "js-nav-action js-desktop-nav px-4 py-2 rounded-xl hover:bg-white/15 transition-all duration-300 flex items-center gap-1.5";
+        });
+
+        document.querySelectorAll(".js-drawer-item").forEach(item => {
+          const isMatch = item.getAttribute("data-nav-target") === activeKey;
+          item.className = isMatch
+            ? "js-drawer-link js-drawer-item w-full text-left flex items-center justify-between px-5 py-4 bg-white text-[#4E8D29] font-extrabold text-base tracking-wider uppercase"
+            : "js-drawer-link js-drawer-item w-full text-left flex items-center justify-between px-5 py-4 text-white hover:bg-white/10 font-extrabold text-base tracking-wider uppercase";
+        });
+      };
+
+      if (targetView === STATE.activeView) {
+        if (targetView === "home" && scrollToSectionId) {
+          const sec = document.getElementById(scrollToSectionId);
+          if (sec) sec.scrollIntoView({ behavior: "smooth" });
+          updateNavIndicators(scrollToSectionId);
+        } else {
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+        return;
+      }
+
+      const outgoing = targetView === "catalog" ? homeEl : catalogEl;
+      const incoming = targetView === "catalog" ? catalogEl : homeEl;
+
+      outgoing.classList.remove("view-active");
+      outgoing.classList.add("view-entering");
+
+      setTimeout(() => {
+        outgoing.classList.add("view-hidden");
+        outgoing.classList.remove("view-entering");
+
+        incoming.classList.remove("view-hidden");
+        incoming.classList.add("view-entering");
+        void incoming.offsetWidth; // Force reflow for smooth transition
+
+        incoming.classList.remove("view-entering");
+        incoming.classList.add("view-active");
+        STATE.activeView = targetView;
+
+        if (targetView === "catalog") {
+          updateNavIndicators("catalogo");
+          renderProducts();
+          if (scrollToSectionId) {
+            const sec = document.getElementById(scrollToSectionId);
+            if (sec) sec.scrollIntoView({ behavior: "smooth" });
+          } else {
+            window.scrollTo({ top: 0, behavior: "smooth" });
+          }
+        } else {
+          updateNavIndicators(scrollToSectionId || "inicio");
+          if (scrollToSectionId) {
+            const sec = document.getElementById(scrollToSectionId);
+            if (sec) {
+              setTimeout(() => sec.scrollIntoView({ behavior: "smooth" }), 60);
+            }
+          } else {
+            window.scrollTo({ top: 0, behavior: "smooth" });
+          }
+        }
+      }, 220);
+    }
+
+    /**
+     * 1. CARRUSEL DE PROMOCIONES (6 SLIDES + FLECHAS + DOTS + SWIPE TÁCTIL)
+     */
+    function initPromoCarousel() {
+      const track = document.getElementById("promo-slides-track");
+      const dotsContainer = document.getElementById("promo-dots-container");
+
+      track.innerHTML = PROMO_SLIDES.map(slide => `
+        <div class="w-full shrink-0">
+          ${slide.renderHtml()}
+        </div>
+      `).join("");
+
+      dotsContainer.innerHTML = PROMO_SLIDES.map((s, idx) => `
+        <button type="button" data-slide-idx="${idx}" aria-label="Ir a promoción ${idx + 1}"
+                class="js-promo-dot h-2.5 rounded-full transition-all duration-300 ${idx === 0 ? 'w-7 bg-[#4E8D29]' : 'w-2.5 bg-slate-300 dark:bg-slate-700'}">
+        </button>
+      `).join("");
+
+      dotsContainer.querySelectorAll(".js-promo-dot").forEach(dot => {
+        dot.addEventListener("click", () => {
+          goToPromoSlide(Number(dot.getAttribute("data-slide-idx")));
+        });
+      });
+
+      document.getElementById("promo-prev-btn").addEventListener("click", () => {
+        goToPromoSlide((STATE.currentSlide - 1 + PROMO_SLIDES.length) % PROMO_SLIDES.length);
+      });
+
+      document.getElementById("promo-next-btn").addEventListener("click", () => {
+        goToPromoSlide((STATE.currentSlide + 1) % PROMO_SLIDES.length);
+      });
+
+      const viewport = document.getElementById("promo-carousel-viewport");
+      let touchStartX = 0;
+      viewport.addEventListener("touchstart", e => {
+        touchStartX = e.changedTouches[0].screenX;
+      }, { passive: true });
+
+      viewport.addEventListener("touchend", e => {
+        const diff = e.changedTouches[0].screenX - touchStartX;
+        if (Math.abs(diff) > 45) {
+          if (diff < 0) {
+            goToPromoSlide((STATE.currentSlide + 1) % PROMO_SLIDES.length);
+          } else {
+            goToPromoSlide((STATE.currentSlide - 1 + PROMO_SLIDES.length) % PROMO_SLIDES.length);
+          }
+        }
+      }, { passive: true });
+
+      document.getElementById("promo-apply-current-btn").addEventListener("click", () => {
+        const activeSlide = PROMO_SLIDES[STATE.currentSlide];
+        STATE.appliedPromo = activeSlide.title;
+        if (activeSlide.qty) {
+          document.getElementById("q-quantity").value = activeSlide.qty;
+          document.getElementById("drawer-quantity").value = activeSlide.qty;
+        }
+        document.getElementById("quote-promo-text").textContent = `Promoción aplicada: ${activeSlide.title}`;
+        document.getElementById("quote-promo-banner").classList.remove("hidden");
+        refreshWhatsAppPreview();
+        switchView("home", "contacto");
+        showToast("Promoción aplicada a tu cotización");
+      });
+    }
+
+    function goToPromoSlide(index) {
+      STATE.currentSlide = index;
+      const track = document.getElementById("promo-slides-track");
+      track.style.transform = `translateX(-${index * 100}%)`;
+      document.getElementById("promo-counter-badge").textContent = `${index + 1} / ${PROMO_SLIDES.length}`;
+
+      document.querySelectorAll(".js-promo-dot").forEach((dot, idx) => {
+        dot.className = idx === index
+          ? "js-promo-dot h-2.5 w-7 rounded-full bg-[#4E8D29] transition-all duration-300"
+          : "js-promo-dot h-2.5 w-2.5 rounded-full bg-slate-300 dark:bg-slate-700 transition-all duration-300";
+      });
+    }
+
+    /**
+     * 2. RENDERIZADO DE PRODUCTOS EN LA PÁGINA DEDICADA DE CATÁLOGO
+     */
+    function renderProducts() {
+      const grid = document.getElementById("products-grid");
+      const q = normalizeText(STATE.searchQuery);
+
+      let filtered = CATALOG_PRODUCTS.filter(item => {
+        const matchCat = STATE.selectedCategory === "all" || item.category === STATE.selectedCategory;
+        const matchDiv = STATE.selectedDivision === "all" || item.division === STATE.selectedDivision;
+        if (!matchCat || !matchDiv) return false;
+        if (!q) return true;
+        return normalizeText(`${item.name} ${item.category} ${item.division} ${item.technique} ${item.desc}`).includes(q);
+      });
+
+      if (STATE.sortBy === "az") {
+        filtered = [...filtered].sort((a, b) => a.name.localeCompare(b.name, "es"));
+      } else if (STATE.sortBy === "za") {
+        filtered = [...filtered].sort((a, b) => b.name.localeCompare(a.name, "es"));
+      } else if (STATE.sortBy === "category") {
+        filtered = [...filtered].sort((a, b) => a.category.localeCompare(b.category, "es"));
+      }
+
+      // Actualizar etiqueta de filtros activos
+      const labelEl = document.getElementById("active-filter-label");
+      const resetBtn = document.getElementById("reset-category-filter-btn");
+      const activeParts = [];
+      if (STATE.selectedCategory !== "all") activeParts.push(`Categoría: ${STATE.selectedCategory}`);
+      if (STATE.selectedDivision !== "all") activeParts.push(`División: ${STATE.selectedDivision}`);
+      if (q) activeParts.push(`"${STATE.searchQuery}"`);
+
+      if (activeParts.length) {
+        labelEl.textContent = `${activeParts.join(" • ")} (${filtered.length})`;
+        resetBtn.classList.remove("hidden");
+      } else {
+        labelEl.textContent = `Mostrando todos los productos (${filtered.length})`;
+        resetBtn.classList.add("hidden");
+      }
+
+      // Resaltar tarjeta de categoría activa en el catálogo
+      document.querySelectorAll(".js-category-card").forEach(card => {
+        const isCurrent = card.getAttribute("data-category") === STATE.selectedCategory;
+        card.classList.toggle("border-[#4E8D29]", isCurrent);
+        card.classList.toggle("ring-4", isCurrent);
+        card.classList.toggle("ring-[#4E8D29]/25", isCurrent);
+        card.classList.toggle("border-transparent", !isCurrent);
+      });
+
+      // Resaltar píldora de división activa
+      document.querySelectorAll(".js-division-pill").forEach(pill => {
+        const isCurrent = pill.getAttribute("data-div-filter") === STATE.selectedDivision;
+        pill.className = isCurrent
+          ? "js-division-pill px-3 py-1.5 rounded-xl text-xs font-extrabold bg-[#4E8D29] text-white shadow-sm transition"
+          : "js-division-pill px-3 py-1.5 rounded-xl text-xs font-extrabold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-[#4E8D29]/12 hover:text-[#4E8D29] transition";
+      });
+
+      if (!filtered.length) {
+        grid.innerHTML = `
+          <div class="col-span-full text-center py-12 px-4 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-3">
+            <p class="font-extrabold text-base text-slate-900 dark:text-white">
+              No encontramos artículos con "${STATE.searchQuery || STATE.selectedCategory}"
+            </p>
+            <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
+              ¿Buscas un artículo especial? Escríbenos directo en la cotización rápida y lo fabricamos a tu medida.
+            </p>
+            <button type="button" id="empty-open-drawer-btn" class="btn-cufi px-5 py-2.5 rounded-xl text-xs font-extrabold inline-flex items-center gap-2">
+              <i class="fa-brands fa-whatsapp"></i>
+              <span>Solicitar artículo a medida</span>
+            </button>
+          </div>
+        `;
+        const emptyBtn = document.getElementById("empty-open-drawer-btn");
+        if (emptyBtn) emptyBtn.addEventListener("click", openQuoteDrawer);
+        return;
+      }
+
+      grid.innerHTML = filtered.map((item, idx) => {
+        const isSelected = STATE.selectedProductIds.has(item.id);
+        return `
+          <article style="animation-delay: ${Math.min(idx * 35, 280)}ms;"
+                   class="cufi-card-interactive bg-white dark:bg-slate-900 rounded-3xl overflow-hidden border flex flex-col justify-between ${
+            isSelected
+              ? 'border-[#4E8D29] ring-2 ring-[#4E8D29]/25 shadow-lg'
+              : 'border-slate-200/90 dark:border-slate-800 hover:border-[#4E8D29] shadow-sm'
+          }">
+            <div>
+              <div class="relative aspect-[16/10] w-full bg-slate-100 dark:bg-slate-800 overflow-hidden group">
+                <img src="${item.img}" alt="${item.name}"
+                     onerror="this.onerror=null; this.src=getCategoryFallback('${item.category}');"
+                     class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+                <span class="absolute top-3 left-3 px-2.5 py-1 rounded-full text-[10px] font-extrabold uppercase bg-slate-950/80 text-white backdrop-blur-md">
+                  ${item.category}
+                </span>
+                <button type="button" data-qv-id="${item.id}" aria-label="Ver detalles de ${item.name}"
+                        class="js-open-quickview absolute bottom-2.5 right-2.5 px-2.5 py-1.5 rounded-xl bg-white/95 dark:bg-slate-900/90 text-slate-900 dark:text-white text-[11px] font-extrabold shadow-md hover:bg-[#4E8D29] hover:text-white transition flex items-center gap-1">
+                  <i class="fa-regular fa-eye"></i>
+                  <span>Detalles</span>
+                </button>
+              </div>
+              <div class="p-4 space-y-1.5">
+                <div class="flex items-center justify-between gap-2 text-[11px] font-bold text-[#4E8D29] dark:text-[#78BE20]">
+                  <span>${item.division}</span>
+                  <span class="font-mono text-slate-400">${item.minLot}</span>
+                </div>
+                <h3 class="font-extrabold text-sm sm:text-base text-slate-900 dark:text-white leading-snug">
+                  ${item.name}
+                </h3>
+                <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed line-clamp-2">
+                  ${item.desc}
+                </p>
+              </div>
+            </div>
+
+            <div class="px-4 pb-4 pt-1">
+              <button type="button" data-prod-id="${item.id}"
+                      class="js-toggle-product w-full py-3 px-3.5 rounded-xl text-xs font-extrabold flex items-center justify-center gap-2 transition active:scale-95 ${
+                        isSelected
+                          ? 'btn-cufi'
+                          : 'bg-slate-100 dark:bg-slate-800 hover:bg-[#4E8D29]/12 text-[#4E8D29] dark:text-[#78BE20]'
+                      }">
+                <i class="fa-solid ${isSelected ? 'fa-circle-check' : 'fa-plus'}"></i>
+                <span>${isSelected ? 'Agregado a cotización' : 'Agregar a cotización'}</span>
+              </button>
+            </div>
+          </article>
+        `;
+      }).join("");
+
+      grid.querySelectorAll(".js-toggle-product").forEach(btn => {
+        btn.addEventListener("click", () => {
+          toggleProductSelection(btn.getAttribute("data-prod-id"));
+        });
+      });
+
+      grid.querySelectorAll(".js-open-quickview").forEach(btn => {
+        btn.addEventListener("click", () => {
+          openProductQuickView(btn.getAttribute("data-qv-id"));
+        });
+      });
+    }
+
+    function toggleProductSelection(id) {
+      if (STATE.selectedProductIds.has(id)) {
+        STATE.selectedProductIds.delete(id);
+      } else {
+        STATE.selectedProductIds.add(id);
+        showToast("Producto agregado a tu cotización");
+      }
+      renderProducts();
+      syncQuoteChips();
+      refreshWhatsAppPreview();
+    }
+
+    function syncQuoteChips() {
+      const selected = CATALOG_PRODUCTS.filter(p => STATE.selectedProductIds.has(p.id));
+      const count = selected.length;
+
+      document.getElementById("header-quote-badge").textContent = count;
+      document.getElementById("top-quote-count").textContent = count;
+      document.getElementById("quote-count-inline").textContent = count;
+      document.getElementById("drawer-quote-count").textContent = count;
+      document.getElementById("sticky-bar-count").textContent = count;
+
+      document.getElementById("sticky-bar-sub").textContent = count
+        ? `${count} artículo${count > 1 ? 's' : ''} listo${count > 1 ? 's' : ''} para enviar por WhatsApp`
+        : "Selecciona productos para cotizar por WhatsApp";
+
+      const topBox = document.getElementById("top-selected-chips");
+      const formBox = document.getElementById("quote-selected-chips");
+      const drawerList = document.getElementById("drawer-selected-list");
+
+      if (!count) {
+        topBox.innerHTML = `<span class="text-xs text-slate-500 dark:text-slate-400 italic">Toca "Agregar a cotización" en los artículos que te interesen para armar tu lista.</span>`;
+        formBox.innerHTML = `<span class="text-xs text-slate-500 dark:text-slate-400">Aún no agregas productos (puedes seleccionarlos en el catálogo o describirlos abajo).</span>`;
+        drawerList.innerHTML = `<p class="text-xs text-slate-500 dark:text-slate-400">Aún no agregas productos. Puedes añadirlos desde el catálogo o describir tu pedido abajo.</p>`;
+        return;
+      }
+
+      const chipsHtml = selected.map(p => `
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-[#4E8D29]/12 text-[#4E8D29] dark:text-[#78BE20] border border-[#4E8D29]/25">
+          <span>${p.name}</span>
+          <button type="button" data-remove-prod="${p.id}" aria-label="Quitar ${p.name}" class="js-remove-prod hover:text-[#E1251B] font-extrabold ml-0.5 px-1">×</button>
+        </span>
+      `).join("");
+
+      topBox.innerHTML = chipsHtml;
+      formBox.innerHTML = chipsHtml;
+
+      drawerList.innerHTML = selected.map(p => `
+        <div class="flex items-center justify-between gap-2 bg-white dark:bg-slate-900 px-3 py-2 rounded-xl border border-slate-200/80 dark:border-slate-700 text-xs">
+          <div class="min-w-0">
+            <p class="font-extrabold text-slate-900 dark:text-white truncate">${p.name}</p>
+            <p class="text-[10px] text-slate-400">${p.category} • ${p.division}</p>
+          </div>
+          <button type="button" data-remove-prod="${p.id}" class="js-remove-prod w-6 h-6 rounded-lg hover:bg-rose-50 dark:hover:bg-rose-950 text-[#E1251B] font-extrabold flex items-center justify-center shrink-0">×</button>
+        </div>
+      `).join("");
+
+      document.querySelectorAll(".js-remove-prod").forEach(btn => {
+        btn.addEventListener("click", () => {
+          STATE.selectedProductIds.delete(btn.getAttribute("data-remove-prod"));
+          renderProducts();
+          syncQuoteChips();
+          refreshWhatsAppPreview();
+        });
+      });
+    }
+
+    /**
+     * 3. MODAL VISTA RÁPIDA DE PRODUCTO & CAJÓN DESLIZABLE DE COTIZACIÓN
+     */
+    function openProductQuickView(productId) {
+      const prod = CATALOG_PRODUCTS.find(p => p.id === productId);
+      if (!prod) return;
+      STATE.quickViewProductId = productId;
+
+      document.getElementById("qv-img").src = prod.img;
+      document.getElementById("qv-category-badge").textContent = prod.category;
+      document.getElementById("qv-division-badge").textContent = prod.division;
+      document.getElementById("qv-title").textContent = prod.name;
+      document.getElementById("qv-desc").textContent = prod.desc;
+      document.getElementById("qv-technique").textContent = prod.technique;
+      document.getElementById("qv-min-lot").textContent = prod.minLot;
+
+      const isSelected = STATE.selectedProductIds.has(productId);
+      const toggleBtn = document.getElementById("qv-toggle-quote-btn");
+      toggleBtn.innerHTML = isSelected
+        ? `<i class="fa-solid fa-circle-check"></i><span>Agregado a cotización</span>`
+        : `<i class="fa-solid fa-plus"></i><span>Agregar a cotización</span>`;
+
+      const modal = document.getElementById("product-quickview-modal");
+      modal.classList.add("is-open");
+      modal.setAttribute("aria-hidden", "false");
+    }
+
+    function closeProductQuickView() {
+      const modal = document.getElementById("product-quickview-modal");
+      modal.classList.remove("is-open");
+      modal.setAttribute("aria-hidden", "true");
+    }
+
+    function openQuoteDrawer() {
+      refreshWhatsAppPreview();
+      const drawer = document.getElementById("quick-quote-drawer");
+      drawer.classList.add("is-open");
+      drawer.setAttribute("aria-hidden", "false");
+    }
+
+    function closeQuoteDrawer() {
+      const drawer = document.getElementById("quick-quote-drawer");
+      drawer.classList.remove("is-open");
+      drawer.setAttribute("aria-hidden", "true");
+    }
+
+    /**
+     * 4. COTIZADOR WHATSAPP SINCRONIZADO EN VIVO (449-103-5811)
+     */
+    function buildWhatsAppMessage() {
+      const name = document.getElementById("q-name")?.value.trim() || "un cliente";
+      const qty = document.getElementById("q-quantity")?.value || "12 – 29 piezas (Lote PyME)";
+      const logo = document.getElementById("q-logo")?.value || "Ya tengo mi logotipo listo";
+      const delivery = document.getElementById("q-delivery")?.value || "Recoger en Plaza Fundición, Ags.";
+      const notes = document.getElementById("q-notes")?.value.trim();
+
+      const selected = CATALOG_PRODUCTS.filter(p => STATE.selectedProductIds.has(p.id));
+
+      let msg = `Hola *CuFi-Tech*, soy *${name}*.\nMe gustaría solicitar una cotización:\n`;
+      if (STATE.appliedPromo) {
+        msg += `• *Promoción:* ${STATE.appliedPromo}\n`;
+      }
+      if (selected.length) {
+        msg += `• *Productos seleccionados:*\n`;
+        selected.forEach(p => {
+          msg += `   - ${p.name} (${p.category})\n`;
+        });
+      }
+      msg += `• *Cantidad estimada:* ${qty}\n`;
+      msg += `• *Logotipo / Diseño:* ${logo}\n`;
+      msg += `• *Entrega:* ${delivery}`;
+      if (notes) {
+        msg += `\n• *Detalles:* ${notes}`;
+      }
+      msg += `\n\n¿Me podrían apoyar con precios y tiempo de entrega?`;
+
+      return msg;
+    }
+
+    function refreshWhatsAppPreview() {
+      const msg = buildWhatsAppMessage();
+      document.getElementById("wa-preview-bubble-text").textContent = msg;
+      document.getElementById("drawer-wa-preview").textContent = msg;
+
+      const now = new Date();
+      document.getElementById("wa-preview-clock").textContent =
+        `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
+    }
+
+    /**
+     * 5. INICIALIZACIÓN Y EVENTOS
+     */
+    document.addEventListener("DOMContentLoaded", () => {
+      initPromoCarousel();
+      renderProducts();
+      syncQuoteChips();
+      refreshWhatsAppPreview();
+
+      // Barra de progreso de lectura superior (60fps)
+      const progressBar = document.getElementById("scroll-progress-bar");
+      window.addEventListener("scroll", () => {
+        const scrollTop = window.scrollY || document.documentElement.scrollTop;
+        const docHeight = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+        const percent = docHeight > 0 ? Math.min(100, Math.max(0, (scrollTop / docHeight) * 100)) : 0;
+        progressBar.style.width = `${percent}%`;
+      }, { passive: true });
+
+      // Animación Scroll-Reveal Escalonada
+      const revealObserver = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("is-visible");
+            revealObserver.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.08 });
+
+      document.querySelectorAll(".reveal-up").forEach(el => revealObserver.observe(el));
+
+      // Toggle Modo Claro / Oscuro
+      document.getElementById("theme-toggle-btn").addEventListener("click", () => {
+        const isDark = document.documentElement.classList.toggle("dark");
+        document.getElementById("theme-toggle-icon").className = isDark
+          ? "fa-solid fa-sun text-sm"
+          : "fa-solid fa-moon text-sm";
+      });
+
+      // Navegación SPA (Inicio <-> Catálogo Completo)
+      document.querySelectorAll(".js-nav-action").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const route = btn.getAttribute("data-route") || "home";
+          const section = btn.getAttribute("data-section") || null;
+          switchView(route, section);
+        });
+      });
+
+      // Menú Móvil Suave
+      const mobileOverlay = document.getElementById("mobile-menu-overlay");
+      const openMobileDrawer = () => {
+        mobileOverlay.classList.add("is-open");
+        mobileOverlay.setAttribute("aria-hidden", "false");
+        document.body.style.overflow = "hidden";
+      };
+      const closeMobileDrawer = () => {
+        mobileOverlay.classList.remove("is-open");
+        mobileOverlay.setAttribute("aria-hidden", "true");
+        document.body.style.overflow = "";
+      };
+
+      document.getElementById("mobile-menu-open-btn").addEventListener("click", openMobileDrawer);
+      document.getElementById("mobile-menu-close-btn").addEventListener("click", closeMobileDrawer);
+
+      document.querySelectorAll(".js-drawer-link").forEach(link => {
+        link.addEventListener("click", () => {
+          const route = link.getAttribute("data-route") || "home";
+          const section = link.getAttribute("data-section") || null;
+          closeMobileDrawer();
+          switchView(route, section);
+        });
+      });
+
+      // Clic en las 4 Divisiones en Landing Page -> Abre Catálogo filtrado por División
+      document.querySelectorAll(".js-open-division-catalog").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const divName = btn.getAttribute("data-division");
+          STATE.selectedDivision = divName;
+          STATE.selectedCategory = "all";
+          switchView("catalog", "product-explorer-box");
+          showToast(`Mostrando división: ${divName}`);
+        });
+      });
+
+      // Clic en las 4 Categorías Destacadas en Landing Page -> Abre Catálogo filtrado por Categoría
+      document.querySelectorAll(".js-open-category-catalog").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const catName = btn.getAttribute("data-category");
+          STATE.selectedCategory = catName;
+          STATE.selectedDivision = "all";
+          switchView("catalog", "product-explorer-box");
+          showToast(`Categoría: ${catName}`);
+        });
+      });
+
+      // Clic en Tarjetas de Categoría dentro de la Vista de Catálogo
+      document.querySelectorAll(".js-category-card").forEach(card => {
+        card.addEventListener("click", () => {
+          const cat = card.getAttribute("data-category");
+          STATE.selectedCategory = STATE.selectedCategory === cat ? "all" : cat;
+          renderProducts();
+          document.getElementById("product-explorer-box").scrollIntoView({ behavior: "smooth" });
+        });
+      });
+
+      // Clic en Píldoras de División dentro del Catálogo
+      document.querySelectorAll(".js-division-pill").forEach(pill => {
+        pill.addEventListener("click", () => {
+          STATE.selectedDivision = pill.getAttribute("data-div-filter");
+          renderProducts();
+        });
+      });
+
+      // Selector de Ordenamiento en el Catálogo
+      document.getElementById("catalog-sort-select").addEventListener("change", e => {
+        STATE.sortBy = e.target.value;
+        renderProducts();
+      });
+
+      // Buscador Avanzado + Chips de Búsqueda Rápida
+      const searchInput = document.getElementById("catalog-search-input");
+      const clearSearchBtn = document.getElementById("clear-search-btn");
+      searchInput.addEventListener("input", () => {
+        STATE.searchQuery = searchInput.value;
+        clearSearchBtn.classList.toggle("hidden", !STATE.searchQuery.trim());
+        renderProducts();
+      });
+
+      clearSearchBtn.addEventListener("click", () => {
+        STATE.searchQuery = "";
+        searchInput.value = "";
+        clearSearchBtn.classList.add("hidden");
+        renderProducts();
+      });
+
+      document.querySelectorAll(".js-quick-search").forEach(chip => {
+        chip.addEventListener("click", () => {
+          const term = chip.getAttribute("data-quick-term");
+          STATE.searchQuery = term;
+          STATE.selectedCategory = "all";
+          STATE.selectedDivision = "all";
+          searchInput.value = term;
+          clearSearchBtn.classList.remove("hidden");
+          renderProducts();
+          document.getElementById("product-explorer-box").scrollIntoView({ behavior: "smooth" });
+        });
+      });
+
+      document.getElementById("reset-category-filter-btn").addEventListener("click", () => {
+        STATE.selectedCategory = "all";
+        STATE.selectedDivision = "all";
+        STATE.searchQuery = "";
+        searchInput.value = "";
+        clearSearchBtn.classList.add("hidden");
+        renderProducts();
+      });
+
+      // Quitar promoción aplicada
+      document.getElementById("quote-promo-clear").addEventListener("click", () => {
+        STATE.appliedPromo = "";
+        document.getElementById("quote-promo-banner").classList.add("hidden");
+        refreshWhatsAppPreview();
+      });
+
+      // Sincronización bidireccional entre Formulario Principal y Cajón Lateral (Quick-Quote Drawer)
+      const syncPairs = [
+        ["q-name", "drawer-name"],
+        ["q-quantity", "drawer-quantity"],
+        ["q-logo", "drawer-logo"],
+        ["q-notes", "drawer-notes"]
+      ];
+      syncPairs.forEach(([mainId, drawerId]) => {
+        const mainEl = document.getElementById(mainId);
+        const drawerEl = document.getElementById(drawerId);
+        if (mainEl && drawerEl) {
+          mainEl.addEventListener("input", () => { drawerEl.value = mainEl.value; refreshWhatsAppPreview(); });
+          mainEl.addEventListener("change", () => { drawerEl.value = mainEl.value; refreshWhatsAppPreview(); });
+          drawerEl.addEventListener("input", () => { mainEl.value = drawerEl.value; refreshWhatsAppPreview(); });
+          drawerEl.addEventListener("change", () => { mainEl.value = drawerEl.value; refreshWhatsAppPreview(); });
+        }
+      });
+
+      document.getElementById("q-delivery").addEventListener("change", refreshWhatsAppPreview);
+
+      // Abrir / Cerrar Cajón Lateral de Cotización Rápida
+      document.getElementById("header-open-quote-drawer-btn").addEventListener("click", openQuoteDrawer);
+      document.getElementById("catalog-open-drawer-btn").addEventListener("click", openQuoteDrawer);
+      document.getElementById("sticky-bar-open-drawer-btn").addEventListener("click", openQuoteDrawer);
+      document.getElementById("wa-bubble-open-drawer").addEventListener("click", openQuoteDrawer);
+      document.getElementById("close-quote-drawer-btn").addEventListener("click", closeQuoteDrawer);
+
+      document.getElementById("quick-quote-drawer").addEventListener("click", e => {
+        if (e.target.id === "quick-quote-drawer") closeQuoteDrawer();
+      });
+
+      document.getElementById("drawer-clear-all-btn").addEventListener("click", () => {
+        STATE.selectedProductIds.clear();
+        renderProducts();
+        syncQuoteChips();
+        refreshWhatsAppPreview();
+        showToast("Lista de cotización vaciada");
+      });
+
+      // Botones Copiar y Enviar WhatsApp (Formulario y Drawer)
+      document.getElementById("copy-wa-msg-btn").addEventListener("click", () => copyTextSafe(buildWhatsAppMessage()));
+      document.getElementById("drawer-copy-btn").addEventListener("click", () => copyTextSafe(buildWhatsAppMessage()));
+
+      const openWhatsAppWithQuote = () => {
+        const url = `https://wa.me/52${WHATSAPP_NUMBER}?text=${encodeURIComponent(buildWhatsAppMessage())}`;
+        window.open(url, "_blank", "noopener");
+      };
+      document.getElementById("send-whatsapp-quote-btn").addEventListener("click", openWhatsAppWithQuote);
+      document.getElementById("drawer-send-wa-btn").addEventListener("click", openWhatsAppWithQuote);
+
+      // Modal Vista Rápida de Producto
+      document.getElementById("qv-close-btn").addEventListener("click", closeProductQuickView);
+      document.getElementById("product-quickview-modal").addEventListener("click", e => {
+        if (e.target.id === "product-quickview-modal") closeProductQuickView();
+      });
+      document.getElementById("qv-toggle-quote-btn").addEventListener("click", () => {
+        if (!STATE.quickViewProductId) return;
+        toggleProductSelection(STATE.quickViewProductId);
+        openProductQuickView(STATE.quickViewProductId);
+      });
+      document.getElementById("qv-direct-wa-btn").addEventListener("click", () => {
+        if (STATE.quickViewProductId && !STATE.selectedProductIds.has(STATE.quickViewProductId)) {
+          toggleProductSelection(STATE.quickViewProductId);
+        }
+        closeProductQuickView();
+        openQuoteDrawer();
+      });
+
+      // Lightbox Galería
+      const lightbox = document.getElementById("gallery-lightbox-modal");
+      document.querySelectorAll(".js-gallery-zoom").forEach(btn => {
+        btn.addEventListener("click", () => {
+          document.getElementById("lightbox-title").textContent = btn.getAttribute("data-zoom-title");
+          document.getElementById("lightbox-desc").textContent = btn.getAttribute("data-zoom-desc");
+          document.getElementById("lightbox-img").src = btn.getAttribute("data-zoom-img");
+          lightbox.classList.add("is-open");
+          lightbox.setAttribute("aria-hidden", "false");
+        });
+      });
+
+      const closeLightbox = () => {
+        lightbox.classList.remove("is-open");
+        lightbox.setAttribute("aria-hidden", "true");
+      };
+      document.getElementById("lightbox-close-btn").addEventListener("click", closeLightbox);
+      document.getElementById("lightbox-quote-link").addEventListener("click", () => {
+        closeLightbox();
+        openQuoteDrawer();
+      });
+      lightbox.addEventListener("click", e => {
+        if (e.target === lightbox) closeLightbox();
+      });
+
+      // Burbuja periódica flotante de WhatsApp
+      const waBubble = document.getElementById("wa-auto-bubble");
+      const showWaBubble = () => {
+        waBubble.classList.remove("force-hidden");
+        waBubble.classList.add("is-visible");
+        setTimeout(() => waBubble.classList.remove("is-visible"), 4500);
+      };
+      document.getElementById("wa-bubble-close-btn").addEventListener(
