@@ -2764,4 +2764,14 @@
         waBubble.classList.add("is-visible");
         setTimeout(() => waBubble.classList.remove("is-visible"), 4500);
       };
-      document.getElementById("wa-bubble-close-btn").addEventListener(
+      document.getElementById("wa-bubble-close-btn").addEventListener("click", e => {
+        e.preventDefault();
+        waBubble.classList.remove("is-visible");
+        waBubble.classList.add("force-hidden");
+      });
+      setTimeout(showWaBubble, 2500);
+      setInterval(showWaBubble, 12000);
+    });
+  </script>
+</body>
+</html>
